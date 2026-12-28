@@ -245,12 +245,65 @@
     }
 
     .sound-hint.show { opacity: 1; }
+
+    /* Minimal 1-tap opening overlay so music starts at t=0 in sync with Scene 1 */
+    .intro {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: rgba(2, 4, 8, 0.42);
+      backdrop-filter: blur(2px);
+      z-index: 20;
+      transition: opacity 0.7s ease;
+    }
+
+    .intro.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-sub {
+      font-size: clamp(11px, 1.8vw, 13px);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255, 227, 153, 0.85);
+      text-shadow: 0 0 14px rgba(255, 210, 110, 0.35);
+    }
+
+    .start-btn {
+      font-family: inherit;
+      font-size: clamp(13px, 2vw, 15px);
+      letter-spacing: 0.14em;
+      color: #05080f;
+      background: linear-gradient(135deg, #ffe6a1, #f5c35e);
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 210, 110, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .start-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 38px rgba(255, 220, 130, 0.65);
+    }
   </style>
 </head>
 <body>
   <canvas id="ascii" title="Click to advance / Space to pause / R to replay"></canvas>
   <div class="veil" id="veil"></div>
   <div class="caption" id="caption"></div>
+
+  <!-- Minimal 1-tap intro so browser allows music right from Scene 1 (t=0) -->
+  <div class="intro" id="intro">
+    <div class="intro-sub">· * ✦ * · A Christmas Story · * ✦ * ·</div>
+    <button class="start-btn" id="startBtn" type="button">▶ Open With Music</button>
+  </div>
 
   <!-- Scene 4: Anniversary Letter -->
   <div class="letter-wrap" id="letterWrap">
@@ -944,10 +997,13 @@ Forever yours,
     const ldx = Lx / Llen, ldy = Ly / Llen, ldz = Lz / Llen;
 
     // ── Story State ──────────────────────────────────────────────────────
+    const intro = document.getElementById("intro");
+    const startBtn = document.getElementById("startBtn");
+    let started = false;
     let currentScene = 0;
     let sceneTime = 0;
     let globalTime = 0;
-    let paused = false;
+    let paused = true; // wait cleanly at frame 0 until started (or autoplay succeeds)
     let transitioning = false;
     let typedChars = 0;
     let letterDone = false;
@@ -959,7 +1015,7 @@ Forever yours,
     function updateCaption() {
       const text = CONFIG.captions[currentScene] || "";
       caption.textContent = text;
-      caption.classList.toggle("show", Boolean(text));
+      caption.classList.toggle("show", started && Boolean(text));
     }
 
     function goToScene(idx) {
@@ -1233,7 +1289,7 @@ Forever yours,
     render(0, 0.5, 0.5);
     requestAnimationFrame(tick);
 
-    // ── Last Christmas Audio (autoplay on load + instant unlock on interaction) ──
+    // ── Last Christmas Audio (synced with Story start) ───────────────────
     const audioBtn = document.getElementById("audioBtn");
     const soundHint = document.getElementById("soundHint");
     const bgm = document.getElementById("bgm");
@@ -1243,45 +1299,60 @@ Forever yours,
       musicOn = on;
       audioBtn.classList.toggle("muted", !on);
       audioBtn.textContent = on ? "♪" : "✕";
-      soundHint.classList.toggle("show", !on && blocked);
+      soundHint.classList.toggle("show", started && !on && blocked);
     }
 
-    async function tryPlay(fromUser = false) {
+    async function tryPlay() {
       try {
+        bgm.volume = 0.85;
         await bgm.play();
         updateAudioUI(true, false);
         return true;
       } catch {
-        updateAudioUI(false, !fromUser);
+        updateAudioUI(false, true);
         return false;
       }
     }
 
+    function beginStory(withMusic = true) {
+      if (started) return;
+      started = true;
+      paused = false;
+      sceneTime = 0;
+      intro.classList.add("hide");
+      updateCaption();
+      if (withMusic) tryPlay();
+    }
+
+    startBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      beginStory(true);
+    });
+    intro.addEventListener("click", () => beginStory(true));
+
     audioBtn.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (!started) {
+        beginStory(true);
+        return;
+      }
       if (musicOn) {
         bgm.pause();
         updateAudioUI(false, false);
       } else {
-        tryPlay(true);
+        tryPlay();
       }
     });
 
-    // Attempt autoplay immediately when page opens
-    tryPlay(false);
-
-    // If browser blocked autoplay, unlock automatically on the very first interaction
-    function unlockOnGesture() {
-      if (!musicOn) tryPlay(true);
-      if (musicOn) {
-        ["pointerdown", "touchstart", "keydown", "click"].forEach((ev) =>
-          window.removeEventListener(ev, unlockOnGesture)
-        );
-      }
-    }
-    ["pointerdown", "touchstart", "keydown", "click"].forEach((ev) =>
-      window.addEventListener(ev, unlockOnGesture, { passive: true })
-    );
+    // Try silent-free autoplay on load; if browser permits, jump straight in with music!
+    bgm.volume = 0.85;
+    bgm.play().then(() => {
+      updateAudioUI(true, false);
+      beginStory(false);
+    }).catch(() => {
+      // Browser blocked autoplay — keep the clean 1-tap intro visible
+      updateAudioUI(false, false);
+    });
   </script>
 </body>
 </html>
