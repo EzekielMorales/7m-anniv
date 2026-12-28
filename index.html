@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ASCII Christmas Tree</title>
+  <title>7 Months With You · Christmas Story</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -11,6 +11,8 @@
       width: 100%;
       height: 100%;
       background: #020408;
+      color: #d8e1ee;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
       overflow: hidden;
       user-select: none;
     }
@@ -22,66 +24,268 @@
       cursor: pointer;
     }
 
-    .label {
+    /* Scene transition veil */
+    .veil {
       position: fixed;
-      left: 16px;
-      bottom: 14px;
-      font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      color: rgba(184, 194, 208, 0.72);
+      inset: 0;
+      background: #020408;
+      opacity: 0;
       pointer-events: none;
+      transition: opacity 0.65s ease;
+      z-index: 5;
     }
 
+    .veil.show { opacity: 1; }
+
+    /* Minimal scene caption (top-center) */
+    .caption {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(10px, 1.5vh, 13px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(215, 224, 240, 0.62);
+      text-shadow: 0 0 12px rgba(255, 220, 140, 0.2);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    .caption.show { opacity: 1; }
+
+    /* Romantic ASCII Letter Overlay (Scene 4) */
+    .letter-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      z-index: 8;
+    }
+
+    .letter-wrap.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      position: relative;
+      width: min(560px, 92vw);
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: rgba(5, 9, 18, 0.84);
+      border: 1px solid rgba(255, 220, 140, 0.32);
+      border-radius: 10px;
+      padding: clamp(22px, 4vw, 38px) clamp(20px, 4.5vw, 40px);
+      box-shadow:
+        0 0 0 4px rgba(5, 9, 18, 0.55),
+        0 0 48px rgba(255, 195, 100, 0.12),
+        0 20px 60px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+    }
+
+    .letter-ascii-top,
+    .letter-ascii-bottom {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: rgba(255, 214, 120, 0.72);
+      margin-bottom: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .letter-ascii-bottom {
+      margin-bottom: 0;
+      margin-top: 18px;
+    }
+
+    .letter-title {
+      text-align: center;
+      font-size: clamp(15px, 2.6vw, 20px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #ffe399;
+      margin-bottom: 18px;
+      text-shadow: 0 0 16px rgba(255, 210, 110, 0.35);
+    }
+
+    .letter-body {
+      font-size: clamp(12.5px, 2vw, 14.5px);
+      line-height: 1.85;
+      color: #e4eaf3;
+      white-space: pre-wrap;
+      min-height: 180px;
+    }
+
+    .letter-cursor {
+      display: inline-block;
+      width: 0.55em;
+      height: 1.05em;
+      background: #ef616c;
+      vertical-align: -0.15em;
+      margin-left: 2px;
+      box-shadow: 0 0 6px rgba(239, 97, 108, 0.75);
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+
+    @keyframes blink {
+      to { opacity: 0; }
+    }
+
+    .letter-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    .letter-actions.show { opacity: 1; }
+
+    .replay-btn {
+      background: rgba(255, 220, 130, 0.1);
+      border: 1px solid rgba(255, 220, 130, 0.45);
+      color: #ffe399;
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .replay-btn:hover {
+      background: rgba(255, 220, 130, 0.22);
+      transform: translateY(-1px);
+    }
+
+    /* Scene navigation dots */
+    .dots {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(220, 230, 245, 0.45);
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.25s, transform 0.25s, border-color 0.25s;
+    }
+
+    .dot.active {
+      background: #ffe399;
+      border-color: #ffe399;
+      transform: scale(1.25);
+    }
+
+    /* Audio toggle */
     .audio-btn {
       position: fixed;
-      right: 14px;
-      bottom: 12px;
+      right: 16px;
+      bottom: 14px;
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      border: 1px solid rgba(184, 194, 208, 0.25);
-      background: rgba(6, 12, 24, 0.55);
-      color: rgba(210, 220, 235, 0.85);
+      border: 1px solid rgba(184, 194, 208, 0.28);
+      background: rgba(6, 12, 24, 0.6);
+      color: rgba(210, 220, 235, 0.88);
       font-size: 15px;
-      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       backdrop-filter: blur(4px);
-      transition: border-color 0.2s, color 0.2s, background 0.2s;
-      z-index: 10;
+      transition: border-color 0.2s, color 0.2s;
+      z-index: 12;
     }
 
     .audio-btn:hover {
-      border-color: rgba(255, 220, 120, 0.6);
+      border-color: rgba(255, 220, 120, 0.65);
       color: #ffe28a;
     }
 
-    .audio-btn.muted {
-      opacity: 0.45;
-    }
+    .audio-btn.muted { opacity: 0.45; }
   </style>
 </head>
 <body>
-  <canvas id="ascii" title="คลิกเพื่อหยุด/เล่นต่อ · กด R เพื่อเริ่มใหม่"></canvas>
-  <div class="label" id="label"></div>
-  <button class="audio-btn muted" id="audioBtn" type="button" title="เปิด/ปิดเพลง Last Christmas" aria-label="Toggle music">♪</button>
+  <canvas id="ascii" title="Click to advance / Space to pause / R to replay"></canvas>
+  <div class="veil" id="veil"></div>
+  <div class="caption" id="caption"></div>
+
+  <!-- Scene 4: Anniversary Letter -->
+  <div class="letter-wrap" id="letterWrap">
+    <article class="letter-card">
+      <div class="letter-ascii-top">· * ✦ * ───────── ❄ ───────── * ✦ * ·</div>
+      <h1 class="letter-title" id="letterTitle"></h1>
+      <div class="letter-body" id="letterBody"></div>
+      <div class="letter-actions" id="letterActions">
+        <button class="replay-btn" id="replayBtn" type="button">↻ Watch Again</button>
+      </div>
+      <div class="letter-ascii-bottom">· * ───────── ♥ ───────── * ·</div>
+    </article>
+  </div>
+
+  <!-- Scene Dots -->
+  <nav class="dots" aria-label="Story scenes">
+    <button class="dot active" data-scene="0" title="Christmas Tree"></button>
+    <button class="dot" data-scene="1" title="Snowman"></button>
+    <button class="dot" data-scene="2" title="Santa & Reindeer"></button>
+    <button class="dot" data-scene="3" title="Anniversary Letter"></button>
+  </nav>
+
+  <!-- Music Toggle -->
+  <button class="audio-btn muted" id="audioBtn" type="button" title="Toggle Last Christmas">♪</button>
   <audio id="bgm" src="last-christmas.mp3" loop preload="none"></audio>
 
   <script>
-    // ── Editable Config (ใส่ข้อความ/วันที่มุมล่างซ้ายได้ตรงนี้ หรือเว้นว่าง "" ได้ครับ) ──
+    // ── Editable Config (แก้ข้อความจดหมาย / ชื่อ / ระยะเวลาแต่ละฉากตรงนี้ได้เลยครับ) ──
     const CONFIG = {
-      label: "", // เช่น "@7m.anniv · 2026"
       fps: 30,
-      cols: 168,
-      rows: 86,
-    };
+      sceneDurations: [13.5, 9.0, 10.0], // วินาทีของฉาก 1 (ต้นไม้), 2 (สโนว์แมน), 3 (ซานต้าขี่กวาง)
+      captions: [
+        "I. The Christmas Tree",
+        "II. A Little Snowman",
+        "III. Santa Is On His Way",
+        "",
+      ],
+      letter: {
+        title: "Happy 7 Months Anniversary",
+        body:
+`My dearest love,
 
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("label")) CONFIG.label = params.get("label");
-    document.getElementById("label").textContent = CONFIG.label;
+Seven months ago, my world got a little brighter, warmer, and a whole lot happier — all because of you.
+
+Thank you for every laugh, every quiet moment, every silly joke, and for always being the best part of my days. Even on the coldest winter nights, just thinking of you feels like coming home.
+
+I hope this little Christmas story makes you smile today, just like you make me smile every single day.
+
+Here is to our 7 months together, and to so many more Christmases, memories, and adventures waiting for us.
+
+Merry Christmas & Happy Anniversary, my love.
+
+Forever yours,
+♥`,
+      },
+    };
 
     // ── Seeded PRNG (Mulberry32) ─────────────────────────────────────────
     function makeRng(seed) {
@@ -101,9 +305,8 @@
       return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
     }
 
-    // ── Scene Constants ──────────────────────────────────────────────────
     const TAU = Math.PI * 2;
-    const NEEDLE = 0, TRUNK = 1, BALL = 2, LIGHT = 3, GARLAND = 4, GIFT = 5, RIBBON = 6, SNOWCAP = 7, GROUND = 8, STAR = 9;
+    const NEEDLE = 0, TRUNK = 1, BALL = 2, LIGHT = 3, GARLAND = 4, GIFT = 5, RIBBON = 6, SNOWCAP = 7, GROUND = 8, STAR = 9, SOLID = 10, GLOW = 11;
     const Y0 = 0.42, Y1 = 2.55;
     const RAMP = " .,:;-~=+*oO#%@";
 
@@ -124,17 +327,95 @@
       return pts;
     }
 
-    // ── Build 3D Point Cloud ─────────────────────────────────────────────
-    function buildScene() {
+    function addSphere(pts, cx, cy, cz, rad, n, col, kind = SOLID, t0 = 0, ph = 0) {
+      const s = fib(n);
+      for (const p of s) {
+        pts.push({
+          x: cx + p[0] * rad, y: cy + p[1] * rad, z: cz + p[2] * rad,
+          nx: p[0], ny: p[1], nz: p[2],
+          r: col[0], g: col[1], b: col[2],
+          kind, t0, ph,
+        });
+      }
+    }
+
+    function addCylinder(pts, cx, yStart, yEnd, cz, rStart, rEnd, nh, na, col, kind = SOLID, tiltX = 0) {
+      for (let ih = 0; ih < nh; ih++) {
+        const f = nh === 1 ? 0 : ih / (nh - 1);
+        const y = yStart + (yEnd - yStart) * f;
+        const rad = rStart + (rEnd - rStart) * f;
+        const ox = tiltX * (y - yStart);
+        for (let ia = 0; ia < na; ia++) {
+          const a = (TAU * ia) / na;
+          const nx = Math.cos(a), nz = Math.sin(a);
+          pts.push({
+            x: cx + ox + nx * rad, y, z: cz + nz * rad,
+            nx, ny: 0.1, nz,
+            r: col[0], g: col[1], b: col[2],
+            kind, t0: 0, ph: 0,
+          });
+        }
+      }
+    }
+
+    function addBox(pts, cx, cy, cz, sx, sy, sz, yaw, col, steps = 9, kind = SOLID) {
+      const ca = Math.cos(yaw), sa = Math.sin(yaw);
+      for (let i = 0; i < steps; i++) {
+        const u1 = -0.5 + i / (steps - 1);
+        for (let j = 0; j < steps; j++) {
+          const u2 = -0.5 + j / (steps - 1);
+          const faces = [
+            [u1 * sx, u2 * sy, sz / 2, 0, 0, 1],
+            [u1 * sx, u2 * sy, -sz / 2, 0, 0, -1],
+            [sx / 2, u2 * sy, u1 * sz, 1, 0, 0],
+            [-sx / 2, u2 * sy, u1 * sz, -1, 0, 0],
+            [u1 * sx, sy / 2, u2 * sz, 0, 1, 0],
+            [u1 * sx, -sy / 2, u2 * sz, 0, -1, 0],
+          ];
+          for (const f of faces) {
+            pts.push({
+              x: ca * f[0] + sa * f[2] + cx,
+              y: f[1] + cy,
+              z: -sa * f[0] + ca * f[2] + cz,
+              nx: ca * f[3] + sa * f[5],
+              ny: f[4],
+              nz: -sa * f[3] + ca * f[5],
+              r: col[0], g: col[1], b: col[2],
+              kind, t0: 0, ph: 0,
+            });
+          }
+        }
+      }
+    }
+
+    function addGround(pts, maxR = 2.35, grid = 64) {
+      for (let ix = 0; ix < grid; ix++) {
+        const gx = -maxR + (2 * maxR * ix) / (grid - 1);
+        for (let iz = 0; iz < grid; iz++) {
+          const gz = -maxR + (2 * maxR * iz) / (grid - 1);
+          const gr = Math.hypot(gx, gz);
+          if (gr > maxR) continue;
+          const gy = 0.015 * Math.sin(gx * 3.0) * Math.cos(gz * 3.0);
+          const shade = Math.max(0.24, Math.min(0.92, 0.90 - 0.34 * (gr / maxR)));
+          pts.push({
+            x: gx, y: gy, z: gz,
+            nx: 0, ny: 1, nz: 0,
+            r: shade * 0.88, g: shade * 0.92, b: shade,
+            kind: GROUND, t0: 0, ph: 0,
+          });
+        }
+      }
+    }
+
+    // ── SCENE 1: 3D Christmas Tree ───────────────────────────────────────
+    function buildTreeScene() {
       const rng = makeRng(7);
       const pts = [];
       const tips = [];
 
-      function push(x, y, z, nx, ny, nz, r, g, b, kind, t0, ph = 0) {
+      const push = (x, y, z, nx, ny, nz, r, g, b, kind, t0, ph = 0) =>
         pts.push({ x, y, z, nx, ny, nz, r, g, b, kind, t0, ph });
-      }
 
-      // 1. Needles: 24 tiers of drooping branch whorls
       const nTiers = 24;
       for (let i = 0; i < nTiers; i++) {
         const y = (Y0 + 0.02) + ((Y1 - 0.04) - (Y0 + 0.02)) * (i / (nTiers - 1));
@@ -144,7 +425,7 @@
         for (let b = 0; b < nb; b++) {
           const a = (TAU * b) / nb + i * 0.618 * TAU + randn(rng) * 0.2;
           const L = R * (0.82 + rng() * 0.24);
-          const count = Math.floor(110 + 480 * L);
+          const count = Math.floor(110 + 440 * L);
           const dx = Math.cos(a), dz = Math.sin(a);
           const sx = -Math.sin(a), sz = Math.cos(a);
 
@@ -164,40 +445,32 @@
 
             const ao = 0.35 + 0.65 * Math.pow(s, 1.3);
             const tone = ao * (0.76 + rng() * 0.34);
-            const t0 = 1.0 + 6.4 * frac + 0.42 * s;
+            const t0 = 0.8 + 6.0 * frac + 0.38 * s;
             const isSnow = s > 0.50 && rng() < 0.068;
 
             if (isSnow) {
               push(px, py + 0.012, pz, nx, ny, nz, 0.90 * ao, 0.94 * ao, 1.0 * ao, SNOWCAP, t0);
             } else {
-              const r = (0.07 + 0.06 * s) * tone;
-              const g = (0.31 + 0.25 * s) * tone;
-              const bl = (0.11 + 0.10 * s) * tone;
-              push(px, py, pz, nx, ny, nz, r, g, bl, NEEDLE, t0);
+              push(px, py, pz, nx, ny, nz, (0.07 + 0.06 * s) * tone, (0.31 + 0.25 * s) * tone, (0.11 + 0.10 * s) * tone, NEEDLE, t0);
             }
           }
           tips.push([dx * L * 0.93, y + 0.07 * L - 0.22 * L * L, dz * L * 0.93]);
         }
       }
 
-      // 2. Trunk
-      for (let ih = 0; ih < 28; ih++) {
-        const h = -0.05 + (0.65 * ih) / 27;
-        for (let ia = 0; ia < 32; ia++) {
-          const a = (TAU * ia) / 32;
+      // Trunk
+      for (let ih = 0; ih < 26; ih++) {
+        const h = -0.05 + (0.65 * ih) / 25;
+        for (let ia = 0; ia < 30; ia++) {
+          const a = (TAU * ia) / 30;
           const bark = 0.72 + 0.28 * Math.sin(h * 90 + a * 3);
-          push(
-            0.088 * Math.cos(a), h, 0.088 * Math.sin(a),
-            Math.cos(a), 0, Math.sin(a),
-            0.44 * bark, 0.27 * bark, 0.15 * bark,
-            TRUNK, 0.4 + 0.6 * (ih / 27)
-          );
+          push(0.088 * Math.cos(a), h, 0.088 * Math.sin(a), Math.cos(a), 0, Math.sin(a), 0.44 * bark, 0.27 * bark, 0.15 * bark, TRUNK, 0.3 + 0.5 * (ih / 25));
         }
       }
 
-      // 3. Tinsel Garland (drooping gold spiral in swags)
+      // Garland
       const turns = 3.6;
-      const gSteps = 1300;
+      const gSteps = 1200;
       for (let i = 0; i < gSteps; i++) {
         const u = i / (gSteps - 1);
         const yg = Y0 + 0.15 + (Y1 - Y0 - 0.45) * u;
@@ -208,71 +481,38 @@
         const nx = Math.cos(ag), ny = 0.25, nz = Math.sin(ag);
         for (let k = 0; k < 4; k++) {
           const bright = k % 2 === 0;
-          push(
-            bx + randn(rng) * 0.014,
-            by + randn(rng) * 0.014,
-            bz + randn(rng) * 0.014,
-            nx, ny, nz,
-            bright ? 1.0 : 0.96,
-            bright ? 0.84 : 0.70,
-            bright ? 0.30 : 0.18,
-            GARLAND,
-            1.4 + 6.4 * u + k * 0.06
-          );
+          push(bx + randn(rng) * 0.014, by + randn(rng) * 0.014, bz + randn(rng) * 0.014, nx, ny, nz, bright ? 1.0 : 0.96, bright ? 0.84 : 0.70, bright ? 0.30 : 0.18, GARLAND, 1.2 + 5.8 * u + k * 0.05);
         }
       }
 
-      // 4. Ornaments (baubles)
+      // Ornaments
       const sphere = fib(22);
-      const ballCols = [
-        [0.98, 0.14, 0.18], // red
-        [1.00, 0.78, 0.18], // gold
-        [0.18, 0.56, 1.00], // blue
-        [0.92, 0.95, 1.00], // silver
-      ];
+      const ballCols = [[0.98, 0.14, 0.18], [1.0, 0.78, 0.18], [0.18, 0.56, 1.0], [0.92, 0.95, 1.0]];
       let bIdx = 0;
       for (let i = 0; i < tips.length; i += 3) {
         const tip = tips[i];
         if (tip[1] > Y1 - 0.22) continue;
         const rad = 0.048 + 0.012 * (bIdx % 2);
         const c = ballCols[bIdx % ballCols.length];
-        const t0 = 2.0 + 5.8 * ((tip[1] - Y0) / (Y1 - Y0));
+        const t0 = 1.6 + 5.4 * ((tip[1] - Y0) / (Y1 - Y0));
         for (const s of sphere) {
-          push(
-            tip[0] + s[0] * rad,
-            tip[1] + s[1] * rad,
-            tip[2] + s[2] * rad,
-            s[0], s[1], s[2],
-            c[0], c[1], c[2],
-            BALL, t0
-          );
+          push(tip[0] + s[0] * rad, tip[1] + s[1] * rad, tip[2] + s[2] * rad, s[0], s[1], s[2], c[0], c[1], c[2], BALL, t0);
         }
         bIdx++;
       }
 
-      // 5. Twinkling Lights
-      const lightCols = [
-        [1.00, 0.90, 0.40],
-        [1.00, 0.28, 0.22],
-        [0.30, 0.84, 1.00],
-        [0.42, 1.00, 0.48],
-      ];
+      // Lights
+      const lightCols = [[1.0, 0.90, 0.40], [1.0, 0.28, 0.22], [0.30, 0.84, 1.0], [0.42, 1.0, 0.48]];
       for (let i = 0; i < 170; i++) {
         const u = Math.pow(rng(), 0.85);
         const yl = Y0 + 0.06 + (Y1 - Y0 - 0.12) * u;
         const rl = envelope(yl) * (0.72 + rng() * 0.34);
         const al = rng() * TAU;
         const c = lightCols[i % lightCols.length];
-        const t0 = 2.4 + 5.6 * u + rng() * 0.4;
-        push(
-          rl * Math.cos(al), yl, rl * Math.sin(al),
-          Math.cos(al), 0.2, Math.sin(al),
-          c[0], c[1], c[2],
-          LIGHT, t0, rng() * TAU
-        );
+        push(rl * Math.cos(al), yl, rl * Math.sin(al), Math.cos(al), 0.2, Math.sin(al), c[0], c[1], c[2], LIGHT, 2.0 + 5.2 * u + rng() * 0.35, rng() * TAU);
       }
 
-      // 6. Golden Topper Star
+      // Topper Star
       const starY = Y1 + 0.15;
       for (let k = 0; k < 10; k++) {
         const ang = (k * TAU) / 10 + Math.PI / 2;
@@ -281,16 +521,16 @@
           const f = s / 18;
           const sx = rMax * Math.cos(ang) * f;
           const sy = starY + rMax * Math.sin(ang) * f;
-          push(sx, sy, 0, 0, 0.1, 1, 1.0, 0.88, 0.25, STAR, 7.6 + f * 0.25);
+          push(sx, sy, 0, 0, 0.1, 1, 1.0, 0.88, 0.25, STAR, 7.0 + f * 0.2);
           if (f < 0.9) {
             const zOff = 0.028 * (1 - f);
-            push(sx, sy, zOff, 0, 0.1, 1, 1.0, 0.92, 0.42, STAR, 7.6 + f * 0.25);
-            push(sx, sy, -zOff, 0, 0.1, -1, 1.0, 0.82, 0.22, STAR, 7.6 + f * 0.25);
+            push(sx, sy, zOff, 0, 0.1, 1, 1.0, 0.92, 0.42, STAR, 7.0 + f * 0.2);
+            push(sx, sy, -zOff, 0, 0.1, -1, 1.0, 0.82, 0.22, STAR, 7.0 + f * 0.2);
           }
         }
       }
 
-      // 7. Gift Boxes around the base
+      // Gifts
       const gifts = [
         { pos: [-0.66, 0, 0.40], s: [0.30, 0.22, 0.26], yaw: 0.30, bc: [0.90, 0.16, 0.18], rc: [1.0, 0.84, 0.24] },
         { pos: [0.60, 0, 0.32], s: [0.32, 0.21, 0.26], yaw: -0.42, bc: [0.16, 0.38, 0.92], rc: [0.98, 0.80, 0.20] },
@@ -301,11 +541,10 @@
       for (const g of gifts) {
         const ca = Math.cos(g.yaw), sa = Math.sin(g.yaw);
         const [sx, sy, sz] = g.s;
-        const steps = 11;
-        for (let i = 0; i < steps; i++) {
-          const u1 = -0.5 + i / (steps - 1);
-          for (let j = 0; j < steps; j++) {
-            const u2 = -0.5 + j / (steps - 1);
+        for (let i = 0; i < 11; i++) {
+          const u1 = -0.5 + i / 10;
+          for (let j = 0; j < 11; j++) {
+            const u2 = -0.5 + j / 10;
             const rib = Math.abs(u1) < 0.12 || Math.abs(u2) < 0.12;
             const col = rib ? g.rc : g.bc;
             const kind = rib ? RIBBON : GIFT;
@@ -317,66 +556,339 @@
               [u1 * sx, sy, u2 * sz, 0, 1, 0],
             ];
             for (const f of faces) {
-              const rx = ca * f[0] + sa * f[2] + g.pos[0];
-              const ry = f[1] + g.pos[1];
-              const rz = -sa * f[0] + ca * f[2] + g.pos[2];
-              const rnx = ca * f[3] + sa * f[5];
-              const rnz = -sa * f[3] + ca * f[5];
-              push(rx, ry, rz, rnx, f[4], rnz, col[0], col[1], col[2], kind, 8.2);
+              push(ca * f[0] + sa * f[2] + g.pos[0], f[1] + g.pos[1], -sa * f[0] + ca * f[2] + g.pos[2], ca * f[3] + sa * f[5], f[4], -sa * f[3] + ca * f[5], col[0], col[1], col[2], kind, 7.6);
             }
           }
         }
       }
 
-      // 8. Snowy Ground Disc
-      const gGrid = 68;
-      for (let ix = 0; ix < gGrid; ix++) {
-        const gx = -2.4 + (4.8 * ix) / (gGrid - 1);
-        for (let iz = 0; iz < gGrid; iz++) {
-          const gz = -2.4 + (4.8 * iz) / (gGrid - 1);
-          const gr = Math.hypot(gx, gz);
-          if (gr > 2.35) continue;
-          const gy = 0.015 * Math.sin(gx * 3.0) * Math.cos(gz * 3.0);
-          const shade = Math.max(0.24, Math.min(0.92, 0.90 - 0.34 * (gr / 2.35)));
-          push(gx, gy, gz, 0, 1, 0, shade * 0.88, shade * 0.92, shade, GROUND, 0);
+      addGround(pts, 2.35, 66);
+      return pts;
+    }
+
+    // ── SCENE 2: 3D Cute Snowman ─────────────────────────────────────────
+    function buildSnowmanScene() {
+      const pts = [];
+      const snow = [0.94, 0.96, 1.0];
+      const coal = [0.16, 0.18, 0.22];
+      const red = [0.94, 0.16, 0.18];
+      const gold = [1.0, 0.82, 0.25];
+      const orange = [1.0, 0.50, 0.10];
+      const wood = [0.46, 0.28, 0.14];
+
+      // 3 stacked snowballs
+      addSphere(pts, 0, 0.52, 0, 0.54, 1600, snow, SOLID);
+      addSphere(pts, 0, 1.24, 0, 0.39, 1200, snow, SOLID);
+      addSphere(pts, 0, 1.78, 0, 0.27, 900, snow, SOLID);
+
+      // Coal buttons
+      addSphere(pts, 0, 1.40, -0.37, 0.042, 60, coal, SOLID);
+      addSphere(pts, 0, 1.24, -0.39, 0.042, 60, coal, SOLID);
+      addSphere(pts, 0, 1.08, -0.37, 0.042, 60, coal, SOLID);
+
+      // Eyes
+      addSphere(pts, -0.09, 1.85, -0.25, 0.032, 48, coal, SOLID);
+      addSphere(pts, 0.09, 1.85, -0.25, 0.032, 48, coal, SOLID);
+
+      // Rosy cheeks
+      addSphere(pts, -0.15, 1.77, -0.22, 0.036, 40, [1.0, 0.52, 0.58], SOLID);
+      addSphere(pts, 0.15, 1.77, -0.22, 0.036, 40, [1.0, 0.52, 0.58], SOLID);
+
+      // Smile
+      for (let i = -3; i <= 3; i++) {
+        const a = i * 0.22;
+        addSphere(pts, Math.sin(a) * 0.16, 1.69 + (i * i) * 0.008, -0.23 * Math.cos(a), 0.019, 18, coal, SOLID);
+      }
+
+      // Carrot nose (pointing -Z towards camera initially)
+      for (let i = 0; i < 22; i++) {
+        const f = i / 21;
+        const r = 0.05 * (1 - f * 0.85);
+        const z = -0.25 - f * 0.28;
+        for (let ia = 0; ia < 14; ia++) {
+          const a = (TAU * ia) / 14;
+          pts.push({
+            x: Math.cos(a) * r, y: 1.78 + Math.sin(a) * r, z,
+            nx: Math.cos(a), ny: Math.sin(a), nz: -0.4,
+            r: orange[0], g: orange[1], b: orange[2],
+            kind: SOLID, t0: 0, ph: 0,
+          });
         }
+      }
+
+      // Red scarf collar + dangling tail
+      for (let ia = 0; ia < 60; ia++) {
+        const a = (TAU * ia) / 60;
+        for (let ih = 0; ih < 7; ih++) {
+          const y = 1.50 + ih * 0.022;
+          const r = 0.275 + 0.025 * Math.sin(a * 4);
+          pts.push({
+            x: Math.cos(a) * r, y, z: Math.sin(a) * r,
+            nx: Math.cos(a), ny: 0.15, nz: Math.sin(a),
+            r: red[0], g: red[1], b: red[2],
+            kind: SOLID, t0: 0, ph: 0,
+          });
+        }
+      }
+      // Scarf tail with stripes
+      for (let i = 0; i < 26; i++) {
+        const f = i / 25;
+        const stripe = Math.floor(i / 4) % 3 === 0 ? gold : red;
+        for (let w = -3; w <= 3; w++) {
+          pts.push({
+            x: 0.16 + w * 0.018 + Math.sin(f * 3) * 0.04,
+            y: 1.52 - f * 0.56,
+            z: -0.28 - f * 0.12 - Math.sin(f * 2) * 0.04,
+            nx: 0.2, ny: 0.1, nz: -1,
+            r: stripe[0], g: stripe[1], b: stripe[2],
+            kind: SOLID, t0: 0, ph: 0,
+          });
+        }
+      }
+
+      // Top hat (brim + crown + red ribbon)
+      for (let ir = 0; ir < 12; ir++) {
+        const r = 0.18 + ir * 0.024;
+        for (let ia = 0; ia < 42; ia++) {
+          const a = (TAU * ia) / 42;
+          pts.push({
+            x: Math.cos(a) * r, y: 2.02, z: Math.sin(a) * r,
+            nx: 0, ny: 1, nz: 0,
+            r: coal[0], g: coal[1], b: coal[2],
+            kind: SOLID, t0: 0, ph: 0,
+          });
+        }
+      }
+      addCylinder(pts, 0, 2.02, 2.11, 0, 0.24, 0.24, 5, 36, red, SOLID);
+      addCylinder(pts, 0, 2.11, 2.46, 0, 0.24, 0.26, 14, 36, coal, SOLID);
+      // Hat top cap
+      for (let ir = 0; ir < 10; ir++) {
+        const r = 0.02 + ir * 0.026;
+        for (let ia = 0; ia < 30; ia++) {
+          const a = (TAU * ia) / 30;
+          pts.push({
+            x: Math.cos(a) * r, y: 2.46, z: Math.sin(a) * r,
+            nx: 0, ny: 1, nz: 0,
+            r: coal[0], g: coal[1], b: coal[2],
+            kind: SOLID, t0: 0, ph: 0,
+          });
+        }
+      }
+
+      // Stick arms (left & right + twigs)
+      for (const dir of [-1, 1]) {
+        for (let i = 0; i < 34; i++) {
+          const f = i / 33;
+          const x = dir * (0.36 + f * 0.62);
+          const y = 1.32 + f * 0.34;
+          pts.push({ x, y, z: 0, nx: 0, ny: 0.5, nz: -0.8, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
+          pts.push({ x, y: y + 0.022, z: 0.01, nx: 0, ny: 1, nz: 0, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
+          if (i > 22) {
+            const ft = (i - 22) / 11;
+            pts.push({ x: dir * (0.80 + ft * 0.18), y: 1.54 + ft * 0.18, z: 0, nx: 0, ny: 0.5, nz: -0.8, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
+            pts.push({ x: dir * (0.82 + ft * 0.16), y: 1.52 - ft * 0.12, z: 0, nx: 0, ny: 0.5, nz: -0.8, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
+          }
+        }
+      }
+
+      // Tiny sparkling snow mounds & warm mini gifts beside snowman
+      addBox(pts, -0.78, 0.12, 0.25, 0.26, 0.24, 0.26, 0.3, red, 8, GIFT);
+      addBox(pts, 0.82, 0.10, -0.15, 0.24, 0.20, 0.24, -0.35, [0.16, 0.44, 0.94], 8, GIFT);
+
+      addGround(pts, 2.35, 66);
+      return pts;
+    }
+
+    // ── SCENE 3: Santa Riding Reindeer (Flying Sleigh & Rudolph) ─────────
+    function buildSantaScene() {
+      const pts = [];
+      const red = [0.96, 0.16, 0.18];
+      const white = [0.96, 0.97, 1.0];
+      const gold = [1.0, 0.84, 0.24];
+      const skin = [1.0, 0.78, 0.64];
+      const brown = [0.58, 0.36, 0.18];
+      const darkBrown = [0.36, 0.22, 0.11];
+      const noseRed = [1.0, 0.18, 0.20];
+
+      // Sleigh body (facing +X)
+      addBox(pts, -0.68, 0.85, 0, 0.82, 0.38, 0.52, 0, red, 10, SOLID);
+      // Golden sleigh trim & back crest
+      addBox(pts, -1.04, 1.08, 0, 0.14, 0.34, 0.54, 0, gold, 7, SOLID);
+      addBox(pts, -0.68, 1.04, 0.26, 0.84, 0.06, 0.06, 0, gold, 6, SOLID);
+      addBox(pts, -0.68, 1.04, -0.26, 0.84, 0.06, 0.06, 0, gold, 6, SOLID);
+
+      // Sleigh runners (curved rails)
+      for (const zOff of [-0.26, 0.26]) {
+        for (let i = 0; i < 42; i++) {
+          const f = i / 41;
+          const x = -1.16 + f * 1.18;
+          const curl = f > 0.78 ? Math.pow((f - 0.78) / 0.22, 2) * 0.26 : 0;
+          pts.push({ x, y: 0.54 + curl, z: zOff, nx: 0, ny: 0.5, nz: zOff > 0 ? 1 : -1, r: gold[0], g: gold[1], b: gold[2], kind: SOLID, t0: 0, ph: 0 });
+          pts.push({ x, y: 0.57 + curl, z: zOff, nx: 0, ny: 1, nz: 0, r: gold[0], g: gold[1], b: gold[2], kind: SOLID, t0: 0, ph: 0 });
+        }
+        // Struts
+        for (const sx of [-0.95, -0.45]) {
+          addCylinder(pts, sx, 0.55, 0.72, zOff, 0.025, 0.025, 5, 8, gold, SOLID);
+        }
+      }
+
+      // Gift sack behind Santa
+      addSphere(pts, -0.90, 1.24, 0, 0.24, 240, [0.82, 0.22, 0.26], SOLID);
+      addBox(pts, -0.94, 1.44, 0.10, 0.18, 0.16, 0.16, 0.3, [0.18, 0.65, 0.32], 6, GIFT);
+      addBox(pts, -0.84, 1.46, -0.10, 0.16, 0.14, 0.16, -0.25, gold, 6, GIFT);
+
+      // Santa torso
+      addSphere(pts, -0.58, 1.26, 0, 0.24, 280, red, SOLID);
+      // Black belt + gold buckle
+      addCylinder(pts, -0.58, 1.18, 1.24, 0, 0.25, 0.25, 4, 28, [0.14, 0.14, 0.18], SOLID);
+      addBox(pts, -0.35, 1.21, 0, 0.06, 0.08, 0.10, 0, gold, 4, SOLID);
+      // White coat trim
+      addCylinder(pts, -0.58, 1.42, 1.47, 0, 0.16, 0.16, 3, 22, white, SOLID);
+      // Santa head
+      addSphere(pts, -0.58, 1.60, 0, 0.14, 180, skin, SOLID);
+      // Big fluffy white beard
+      addSphere(pts, -0.47, 1.50, 0, 0.13, 180, white, SOLID);
+      // Santa hat + white pom-pom
+      addCylinder(pts, -0.58, 1.68, 1.73, 0, 0.16, 0.16, 3, 24, white, SOLID);
+      addCylinder(pts, -0.58, 1.73, 1.98, 0, 0.14, 0.03, 10, 18, red, SOLID, -0.5);
+      addSphere(pts, -0.73, 1.98, 0, 0.055, 50, white, SOLID);
+
+      // Reindeer (Rudolph pulling in front at +X)
+      const rx = 0.72, ry = 1.02;
+      // Body
+      for (let i = 0; i < 22; i++) {
+        const x = rx - 0.36 + (0.72 * i) / 21;
+        const r = 0.19 - 0.03 * Math.abs((i / 21) - 0.5);
+        for (let ia = 0; ia < 20; ia++) {
+          const a = (TAU * ia) / 20;
+          pts.push({
+            x, y: ry + Math.sin(a) * r, z: Math.cos(a) * r * 0.9,
+            nx: 0, ny: Math.sin(a), nz: Math.cos(a),
+            r: brown[0], g: brown[1], b: brown[2],
+            kind: SOLID, t0: 0, ph: 0,
+          });
+        }
+      }
+      // Tail
+      addSphere(pts, rx - 0.40, ry + 0.08, 0, 0.06, 40, white, SOLID);
+      // Neck & head
+      addCylinder(pts, rx + 0.32, ry + 0.05, ry + 0.44, 0, 0.12, 0.09, 10, 18, brown, SOLID, 0.35);
+      addSphere(pts, rx + 0.50, ry + 0.48, 0, 0.13, 150, brown, SOLID);
+      // Snout
+      addSphere(pts, rx + 0.65, ry + 0.45, 0, 0.08, 70, brown, SOLID);
+      // Glowing red Rudolph nose!
+      addSphere(pts, rx + 0.74, ry + 0.46, 0, 0.055, 56, noseRed, GLOW, 0, 0.5);
+
+      // Antlers
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 18; i++) {
+          const f = i / 17;
+          const ax = rx + 0.46 - f * 0.10;
+          const ay = ry + 0.58 + f * 0.34;
+          const az = side * (0.06 + f * 0.16);
+          pts.push({ x: ax, y: ay, z: az, nx: 0, ny: 1, nz: side * 0.4, r: darkBrown[0], g: darkBrown[1], b: darkBrown[2], kind: SOLID, t0: 0, ph: 0 });
+          if (i > 6 && i < 15) {
+            const ft = (i - 6) / 8;
+            pts.push({ x: ax + ft * 0.14, y: ay + ft * 0.08, z: az + side * ft * 0.04, nx: 0, ny: 1, nz: 0, r: darkBrown[0], g: darkBrown[1], b: darkBrown[2], kind: SOLID, t0: 0, ph: 0 });
+          }
+        }
+      }
+
+      // 4 running reindeer legs
+      const legs = [
+        [rx + 0.24, -0.10, 0.55],
+        [rx + 0.24, 0.10, 0.35],
+        [rx - 0.26, -0.10, -0.55],
+        [rx - 0.26, 0.10, -0.35],
+      ];
+      for (const [lx, lz, tilt] of legs) {
+        addCylinder(pts, lx, ry - 0.42, ry - 0.05, lz, 0.036, 0.048, 10, 10, darkBrown, SOLID, tilt);
+      }
+
+      // Golden reins connecting sleigh to reindeer
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 28; i++) {
+          const f = i / 27;
+          const x = -0.32 + f * (rx + 0.50 + 0.32);
+          const sag = -0.14 * Math.sin(f * Math.PI);
+          const y = 1.24 + f * 0.22 + sag;
+          const z = side * (0.20 * (1 - f) + 0.08 * f);
+          pts.push({ x, y, z, nx: 0, ny: 1, nz: side * 0.5, r: gold[0], g: gold[1], b: gold[2], kind: GARLAND, t0: 0, ph: 0 });
+        }
+      }
+
+      // Crescent Moon high in the background
+      const mx = 1.35, my = 2.28, mz = 1.1;
+      for (let i = 0; i < 220; i++) {
+        const a = (i / 220) * TAU;
+        const r = 0.24 + (i % 5) * 0.012;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (Math.hypot(px - 0.09, py - 0.04) < 0.20) continue;
+        pts.push({ x: mx + px, y: my + py, z: mz, nx: 0, ny: 0, nz: -1, r: 1.0, g: 0.94, b: 0.72, kind: STAR, t0: 0, ph: 0 });
+      }
+
+      // Sparkling golden stardust trail behind the sleigh
+      const rng = makeRng(99);
+      for (let i = 0; i < 110; i++) {
+        const f = rng();
+        pts.push({
+          x: -1.15 - f * 1.45,
+          y: 0.72 + (rng() - 0.5) * 0.65 + f * 0.15,
+          z: (rng() - 0.5) * 0.65,
+          nx: 0, ny: 0, nz: -1,
+          r: 1.0, g: 0.86, b: 0.42,
+          kind: LIGHT, t0: 0, ph: rng() * TAU,
+        });
       }
 
       return pts;
     }
 
-    // ── Background Stars / Falling Snow ──────────────────────────────────
-    function buildStars(n = 180) {
+    function buildStars(n = 190) {
       const rng = makeRng(42);
       const out = [];
       for (let i = 0; i < n; i++) {
         out.push({
           x: rng(),
           y: rng(),
-          speed: 0.008 + rng() * 0.026,
+          speed: 0.008 + rng() * 0.028,
           ph: rng() * TAU,
-          big: rng() > 0.86,
+          big: rng() > 0.84,
         });
       }
       return out;
     }
 
-    // ── Canvas Renderer ──────────────────────────────────────────────────
+    // ── Prebuild All Scenes ──────────────────────────────────────────────
+    const SCENES = [
+      buildTreeScene(),
+      buildSnowmanScene(),
+      buildSantaScene(),
+      [], // Scene 4 uses stars + romantic letter card
+    ];
+    const stars = buildStars(190);
+
+    // ── DOM & Canvas ─────────────────────────────────────────────────────
     const canvas = document.getElementById("ascii");
     const ctx = canvas.getContext("2d", { alpha: false });
+    const veil = document.getElementById("veil");
+    const caption = document.getElementById("caption");
+    const letterWrap = document.getElementById("letterWrap");
+    const letterTitle = document.getElementById("letterTitle");
+    const letterBody = document.getElementById("letterBody");
+    const letterActions = document.getElementById("letterActions");
+    const replayBtn = document.getElementById("replayBtn");
+    const dotEls = Array.from(document.querySelectorAll(".dot"));
 
-    const scene = buildScene();
-    const stars = buildStars(180);
+    letterTitle.textContent = CONFIG.letter.title;
 
-    let COLS = CONFIG.cols;
-    let ROWS = CONFIG.rows;
-    let TOTAL = COLS * ROWS;
+    let COLS = 160, ROWS = 84, TOTAL = COLS * ROWS;
     let zbuf = new Float32Array(TOTAL);
     let chbuf = new Array(TOTAL);
     let rgbR = new Uint8Array(TOTAL);
     let rgbG = new Uint8Array(TOTAL);
     let rgbB = new Uint8Array(TOTAL);
-
     let cellW = 6, cellH = 10, viewW = 1, viewH = 1;
 
     function resize() {
@@ -387,8 +899,7 @@
       canvas.height = Math.max(1, Math.floor(viewH * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Keep crisp square-ish ASCII aspect on both wide desktop and tall mobile
-      cellH = Math.max(7, Math.min(13, viewH / CONFIG.rows));
+      cellH = Math.max(7, Math.min(13, viewH / 84));
       cellW = cellH * 0.56;
       COLS = Math.max(60, Math.floor(viewW / cellW));
       ROWS = Math.max(36, Math.floor(viewH / cellH));
@@ -399,8 +910,7 @@
       rgbG = new Uint8Array(TOTAL);
       rgbB = new Uint8Array(TOTAL);
 
-      const fontSize = cellH * 1.05;
-      ctx.font = `600 ${fontSize.toFixed(2)}px ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace`;
+      ctx.font = `600 ${(cellH * 1.05).toFixed(2)}px ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace`;
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
     }
@@ -411,124 +921,211 @@
     const Llen = Math.hypot(Lx, Ly, Lz);
     const ldx = Lx / Llen, ldy = Ly / Llen, ldz = Lz / Llen;
 
-    function render(t) {
+    // ── Story State ──────────────────────────────────────────────────────
+    let currentScene = 0;
+    let sceneTime = 0;
+    let globalTime = 0;
+    let paused = false;
+    let transitioning = false;
+    let typedChars = 0;
+    let letterDone = false;
+
+    function updateDots() {
+      dotEls.forEach((d, i) => d.classList.toggle("active", i === currentScene));
+    }
+
+    function updateCaption() {
+      const text = CONFIG.captions[currentScene] || "";
+      caption.textContent = text;
+      caption.classList.toggle("show", Boolean(text));
+    }
+
+    function goToScene(idx) {
+      if (transitioning || idx < 0 || idx > 3) return;
+      transitioning = true;
+      veil.classList.add("show");
+      caption.classList.remove("show");
+      if (idx !== 3) letterWrap.classList.remove("show");
+
+      setTimeout(() => {
+        currentScene = idx;
+        sceneTime = 0;
+        if (idx === 3) {
+          typedChars = 0;
+          letterDone = false;
+          letterBody.textContent = "";
+          letterActions.classList.remove("show");
+          letterWrap.classList.add("show");
+        }
+        updateDots();
+        updateCaption();
+        veil.classList.remove("show");
+        setTimeout(() => { transitioning = false; }, 350);
+      }, 620);
+    }
+
+    function renderLetterTypewriter(dt) {
+      if (currentScene !== 3 || letterDone) return;
+      const full = CONFIG.letter.body;
+      typedChars += dt * 42;
+      const count = Math.min(full.length, Math.floor(typedChars));
+      letterBody.textContent = full.slice(0, count);
+      if (count < full.length) {
+        const cur = document.createElement("span");
+        cur.className = "letter-cursor";
+        letterBody.appendChild(cur);
+      } else {
+        letterDone = true;
+        letterActions.classList.add("show");
+      }
+    }
+
+    function render(sIdx, t, gt) {
       const grad = ctx.createRadialGradient(
-        viewW * 0.5, viewH * 0.62, 10,
-        viewW * 0.5, viewH * 0.55, Math.max(viewW, viewH) * 0.7
+        viewW * 0.5, viewH * 0.60, 10,
+        viewW * 0.5, viewH * 0.55, Math.max(viewW, viewH) * 0.72
       );
-      grad.addColorStop(0, "#081224");
-      grad.addColorStop(0.55, "#03060d");
-      grad.addColorStop(1, "#010205");
+      if (sIdx === 3) {
+        grad.addColorStop(0, "#140b18");
+        grad.addColorStop(0.55, "#06060f");
+        grad.addColorStop(1, "#010205");
+      } else {
+        grad.addColorStop(0, "#081224");
+        grad.addColorStop(0.55, "#03060d");
+        grad.addColorStop(1, "#010205");
+      }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, viewW, viewH);
 
       zbuf.fill(Infinity);
       chbuf.fill(" ");
 
-      // Stars / snow in sky
+      // Stars & gently falling snow
       for (const st of stars) {
-        const sx = Math.floor(st.x * COLS);
-        const sy = Math.floor(((st.y + t * st.speed) % 1.0) * (ROWS * 0.88));
+        const driftX = sIdx === 2 ? -gt * st.speed * 1.4 : 0;
+        const sx = Math.floor((((st.x + driftX) % 1) + 1) % 1 * COLS);
+        const sy = Math.floor(((st.y + gt * st.speed) % 1.0) * ROWS);
         if (sx >= 0 && sx < COLS && sy >= 0 && sy < ROWS) {
           const i = sy * COLS + sx;
-          const tw = 0.5 + 0.5 * Math.sin(t * 2.4 + st.ph);
+          const tw = 0.5 + 0.5 * Math.sin(gt * 2.4 + st.ph);
           chbuf[i] = tw > 0.80 && st.big ? "*" : (tw > 0.42 ? "." : "·");
-          const br = Math.floor(110 + 140 * tw);
-          rgbR[i] = br;
+          const br = Math.floor(110 + 145 * tw);
+          rgbR[i] = sIdx === 3 ? Math.min(255, br + 25) : br;
           rgbG[i] = br;
-          rgbB[i] = Math.min(255, br + 25);
+          rgbB[i] = sIdx === 3 ? Math.min(255, br + 15) : Math.min(255, br + 25);
         }
       }
 
-      // Camera & rotation
-      const yaw = t * 0.28 + 0.14;
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const camZ = 4.10;
-      const camY = 1.24;
-      const scalePx = Math.min(viewW, viewH) * 1.15;
-      const scaleX = scalePx / cellW;
-      const scaleY = scalePx / cellH;
-      const midX = COLS * 0.5;
-      const midY = ROWS * 0.55;
+      const scene = SCENES[sIdx];
+      if (scene.length > 0) {
+        let yaw = 0, camZ = 4.10, camY = 1.24, bobY = 0, offX = 0;
 
-      const revealTop = Math.min(Y1 + 0.35, 0.42 + t * 0.31);
-
-      for (let idx = 0; idx < scene.length; idx++) {
-        const pt = scene[idx];
-        const isGround = pt.kind === GROUND;
-        if (!isGround && pt.t0 > t) continue;
-
-        const age = t - pt.t0;
-        const isWave = !isGround && t < 9.2 && (pt.kind === NEEDLE || pt.kind === SNOWCAP) &&
-                       (age < 0.26 || (pt.y > revealTop - 0.18 && pt.y <= revealTop + 0.06));
-
-        const rx = cy * pt.x + sy * pt.z;
-        const rz = -sy * pt.x + cy * pt.z + camZ;
-        if (rz < 0.35) continue;
-        const ry = pt.y - camY;
-
-        const sx = Math.round(midX + (rx / rz) * scaleX);
-        const syI = Math.round(midY - (ry / rz) * scaleY);
-        if (sx < 0 || sx >= COLS || syI < 0 || syI >= ROWS) continue;
-
-        const cell = syI * COLS + sx;
-        if (rz >= zbuf[cell]) continue;
-        zbuf[cell] = rz;
-
-        const rnx = cy * pt.nx + sy * pt.nz;
-        const rny = pt.ny;
-        const rnz = -sy * pt.nx + cy * pt.nz;
-        const ndl = Math.max(0, rnx * ldx + rny * ldy + rnz * ldz);
-        const lum = 0.28 + 0.72 * ndl;
-
-        let ch = "+";
-        let r = pt.r, g = pt.g, b = pt.b;
-
-        if (isWave) {
-          const band = (sx + syI) % 3;
-          ch = band === 0 ? "@" : (band === 1 ? "#" : "%");
-          r = 0.90; g = 0.94; b = 1.0;
-        } else if (isGround) {
-          ch = syI % 2 === 0 ? "=" : "-";
-          const k = 0.76 + 0.24 * Math.sin(pt.x * 4 + pt.z * 3);
-          r *= k; g *= k; b *= k;
-        } else if (pt.kind === LIGHT) {
-          const pulse = 0.45 + 0.55 * Math.sin(t * 5.2 + pt.ph);
-          ch = pulse > 0.72 ? "@" : (pulse > 0.42 ? "o" : "*");
-          const boost = 0.85 + 0.55 * pulse;
-          r *= boost; g *= boost; b *= boost;
-        } else if (pt.kind === STAR) {
-          const glow = 0.95 + 0.25 * Math.sin(t * 4.5);
-          ch = (idx & 1) === 0 ? "*" : "+";
-          r *= glow; g *= glow; b *= glow;
-        } else if (pt.kind === BALL) {
-          ch = lum > 0.65 ? "O" : (lum > 0.42 ? "o" : "*");
-          const spec = lum > 0.76 ? 0.35 : 0;
-          r = r * (0.45 + 0.75 * lum) + spec;
-          g = g * (0.45 + 0.75 * lum) + spec;
-          b = b * (0.45 + 0.75 * lum) + spec;
-        } else if (pt.kind === GARLAND) {
-          ch = lum > 0.55 ? "*" : "~";
-          r *= 0.65 + 0.55 * lum;
-          g *= 0.65 + 0.55 * lum;
-          b *= 0.65 + 0.55 * lum;
-        } else if (pt.kind === SNOWCAP) {
-          ch = lum > 0.60 ? "@" : "#";
-          r *= 0.75 + 0.35 * lum;
-          g *= 0.75 + 0.35 * lum;
-          b *= 0.75 + 0.35 * lum;
-        } else {
-          const ci = Math.max(1, Math.min(RAMP.length - 1, Math.floor(lum * (RAMP.length - 1))));
-          ch = RAMP[ci];
-          r *= 0.45 + 0.80 * lum;
-          g *= 0.45 + 0.80 * lum;
-          b *= 0.45 + 0.80 * lum;
+        if (sIdx === 0) {
+          // Christmas tree rotates smoothly & grows from ground
+          yaw = t * 0.28 + 0.14;
+          camZ = 4.10;
+          camY = 1.24;
+        } else if (sIdx === 1) {
+          // Snowman gently rotates side-to-side facing camera
+          yaw = Math.sin(t * 0.72) * 0.65;
+          camZ = 3.95;
+          camY = 1.20;
+        } else if (sIdx === 2) {
+          // Santa & Reindeer soar across the sky
+          yaw = Math.sin(t * 0.45) * 0.22;
+          camZ = 4.25;
+          camY = 1.25;
+          bobY = Math.sin(t * 2.4) * 0.12;
+          offX = -1.6 + Math.min(3.2, (t / CONFIG.sceneDurations[2]) * 3.2) * 0.55 - 0.15;
         }
 
-        chbuf[cell] = ch;
-        rgbR[cell] = Math.min(255, Math.max(0, Math.round(r * 255)));
-        rgbG[cell] = Math.min(255, Math.max(0, Math.round(g * 255)));
-        rgbB[cell] = Math.min(255, Math.max(0, Math.round(b * 255)));
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const scalePx = Math.min(viewW, viewH) * (sIdx === 2 ? 0.96 : 1.15);
+        const scaleX = scalePx / cellW;
+        const scaleY = scalePx / cellH;
+        const midX = COLS * 0.5;
+        const midY = ROWS * 0.55;
+        const revealTop = Math.min(Y1 + 0.35, 0.42 + t * 0.34);
+
+        for (let idx = 0; idx < scene.length; idx++) {
+          const pt = scene[idx];
+          const isGround = pt.kind === GROUND;
+          if (sIdx === 0 && !isGround && pt.t0 > t) continue;
+
+          const age = t - pt.t0;
+          const isWave = sIdx === 0 && !isGround && t < 8.8 &&
+            (pt.kind === NEEDLE || pt.kind === SNOWCAP) &&
+            (age < 0.24 || (pt.y > revealTop - 0.16 && pt.y <= revealTop + 0.06));
+
+          const px = pt.x + offX;
+          const py = pt.y + bobY - camY;
+          const rx = cy * px + sy * pt.z;
+          const rz = -sy * px + cy * pt.z + camZ;
+          if (rz < 0.35) continue;
+
+          const sx = Math.round(midX + (rx / rz) * scaleX);
+          const syI = Math.round(midY - (py / rz) * scaleY);
+          if (sx < 0 || sx >= COLS || syI < 0 || syI >= ROWS) continue;
+
+          const cell = syI * COLS + sx;
+          if (rz >= zbuf[cell]) continue;
+          zbuf[cell] = rz;
+
+          const rnx = cy * pt.nx + sy * pt.nz;
+          const rny = pt.ny;
+          const rnz = -sy * pt.nx + cy * pt.nz;
+          const ndl = Math.max(0, rnx * ldx + rny * ldy + rnz * ldz);
+          const lum = 0.32 + 0.68 * ndl;
+
+          let ch = "+";
+          let r = pt.r, g = pt.g, b = pt.b;
+
+          if (isWave) {
+            const band = (sx + syI) % 3;
+            ch = band === 0 ? "@" : (band === 1 ? "#" : "%");
+            r = 0.90; g = 0.94; b = 1.0;
+          } else if (isGround) {
+            ch = syI % 2 === 0 ? "=" : "-";
+            const k = 0.76 + 0.24 * Math.sin(pt.x * 4 + pt.z * 3);
+            r *= k; g *= k; b *= k;
+          } else if (pt.kind === LIGHT || pt.kind === GLOW) {
+            const pulse = 0.55 + 0.45 * Math.sin(gt * 5.2 + pt.ph);
+            ch = pulse > 0.72 ? "@" : (pulse > 0.42 ? "o" : "*");
+            const boost = 0.90 + 0.55 * pulse;
+            r *= boost; g *= boost; b *= boost;
+          } else if (pt.kind === STAR) {
+            const glow = 0.95 + 0.25 * Math.sin(gt * 4.5);
+            ch = (idx & 1) === 0 ? "*" : "+";
+            r *= glow; g *= glow; b *= glow;
+          } else if (pt.kind === BALL) {
+            ch = lum > 0.65 ? "O" : (lum > 0.42 ? "o" : "*");
+            const spec = lum > 0.76 ? 0.35 : 0;
+            r = r * (0.45 + 0.75 * lum) + spec;
+            g = g * (0.45 + 0.75 * lum) + spec;
+            b = b * (0.45 + 0.75 * lum) + spec;
+          } else if (pt.kind === GARLAND) {
+            ch = lum > 0.55 ? "*" : "~";
+            r *= 0.65 + 0.55 * lum;
+            g *= 0.65 + 0.55 * lum;
+            b *= 0.65 + 0.55 * lum;
+          } else if (pt.kind === SNOWCAP) {
+            ch = lum > 0.60 ? "@" : "#";
+            r *= 0.75 + 0.35 * lum;
+            g *= 0.75 + 0.35 * lum;
+            b *= 0.75 + 0.35 * lum;
+          } else {
+            const ci = Math.max(1, Math.min(RAMP.length - 1, Math.floor(lum * (RAMP.length - 1))));
+            ch = RAMP[ci];
+            r *= 0.48 + 0.78 * lum;
+            g *= 0.48 + 0.78 * lum;
+            b *= 0.48 + 0.78 * lum;
+          }
+
+          chbuf[cell] = ch;
+          rgbR[cell] = Math.min(255, Math.max(0, Math.round(r * 255)));
+          rgbG[cell] = Math.min(255, Math.max(0, Math.round(g * 255)));
+          rgbB[cell] = Math.min(255, Math.max(0, Math.round(b * 255)));
+        }
       }
 
       for (let y = 0; y < ROWS; y++) {
@@ -545,9 +1142,7 @@
     }
 
     // ── Main Loop ────────────────────────────────────────────────────────
-    let simTime = 0;
     let lastNow = performance.now();
-    let paused = false;
     const frameInterval = 1000 / CONFIG.fps;
     let acc = 0;
 
@@ -555,127 +1150,71 @@
       const dt = Math.min(0.1, (now - lastNow) / 1000);
       lastNow = now;
       if (!paused) {
-        simTime += dt;
+        globalTime += dt;
+        sceneTime += dt;
+        renderLetterTypewriter(dt);
+
+        if (!transitioning && currentScene < 3 && sceneTime >= CONFIG.sceneDurations[currentScene]) {
+          goToScene(currentScene + 1);
+        }
+
         acc += dt * 1000;
         if (acc >= frameInterval) {
           acc %= frameInterval;
-          render(simTime);
+          render(currentScene, sceneTime, globalTime);
         }
       }
       requestAnimationFrame(tick);
     }
 
-    canvas.addEventListener("click", () => { paused = !paused; });
-    window.addEventListener("keydown", (e) => {
-      if (e.code === "Space") { e.preventDefault(); paused = !paused; }
-      if (e.key === "r" || e.key === "R") { simTime = 0; acc = frameInterval; paused = false; }
+    // Interactions
+    dotEls.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        goToScene(Number(btn.dataset.scene));
+      });
     });
 
-    window.__setSimTime = (t) => { simTime = t; render(t); };
+    canvas.addEventListener("click", () => {
+      if (currentScene < 3) goToScene(currentScene + 1);
+    });
 
-    render(0.47);
+    replayBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToScene(0);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") { e.preventDefault(); paused = !paused; }
+      if (e.key === "r" || e.key === "R") { paused = false; goToScene(0); }
+      if (e.key === "ArrowRight" && currentScene < 3) goToScene(currentScene + 1);
+      if (e.key === "ArrowLeft" && currentScene > 0) goToScene(currentScene - 1);
+    });
+
+    window.__goToScene = (i, t = 2) => {
+      currentScene = i;
+      sceneTime = t;
+      transitioning = false;
+      veil.classList.remove("show");
+      letterWrap.classList.toggle("show", i === 3);
+      if (i === 3) {
+        letterBody.textContent = CONFIG.letter.body;
+        letterDone = true;
+        letterActions.classList.add("show");
+      }
+      updateDots();
+      updateCaption();
+      render(i, t, t);
+    };
+
+    updateCaption();
+    render(0, 0.5, 0.5);
     requestAnimationFrame(tick);
 
-    // ── Last Christmas Audio (uses last-christmas.mp3 if present, else built-in synth) ──
+    // ── Last Christmas Audio (MP3 first, synth fallback) ─────────────────
     const audioBtn = document.getElementById("audioBtn");
     const bgm = document.getElementById("bgm");
     let musicOn = false;
-    let useMp3 = true;
-    let audioCtx = null;
-    let synthTimer = null;
-
-    const NOTE = {
-      A3: 220.00, B3: 246.94, CS4: 277.18, D4: 293.66, E4: 329.63, FS4: 369.99, G4: 392.00,
-      A4: 440.00, B4: 493.88, CS5: 554.37, D5: 587.33, E5: 659.25, FS5: 739.99, G5: 783.99,
-    };
-
-    // Chorus melody & chords in D major (108 BPM)
-    const BPM = 108;
-    const BEAT = 60 / BPM;
-    const MELODY = [
-      // Bars 1-2: "Last Christmas, I gave you my heart" (D)
-      [NOTE.FS5, 1.0], [NOTE.FS5, 0.5], [NOTE.E5, 1.0], [NOTE.B4, 0.5],
-      [NOTE.FS5, 0.5], [NOTE.FS5, 0.5], [NOTE.G5, 0.5], [NOTE.E5, 2.5], [0, 1.0],
-      // Bars 3-4: "But the very next day, you gave it away" (Bm)
-      [NOTE.D5, 0.5], [NOTE.FS5, 0.5], [NOTE.FS5, 0.5], [NOTE.E5, 1.0], [NOTE.B4, 0.5],
-      [NOTE.D5, 0.5], [NOTE.D5, 0.5], [NOTE.E5, 0.5], [NOTE.FS5, 0.5], [NOTE.E5, 0.5], [NOTE.D5, 1.5], [0, 1.0],
-      // Bars 5-6: "This year, to save me from tears" (Em)
-      [NOTE.E5, 1.5], [NOTE.G5, 1.5], [0, 0.5], [NOTE.G5, 0.5],
-      [NOTE.FS5, 0.5], [NOTE.E5, 0.5], [NOTE.D5, 0.5], [NOTE.E5, 0.5], [NOTE.FS5, 2.0],
-      // Bars 7-8: "I'll give it to someone special" (A)
-      [0, 0.5], [NOTE.E5, 0.5], [NOTE.E5, 0.5], [NOTE.FS5, 0.5],
-      [NOTE.E5, 0.5], [NOTE.D5, 0.5], [NOTE.E5, 0.5], [NOTE.CS5, 1.0], [NOTE.A4, 3.5],
-    ];
-
-    const CHORDS = [
-      [NOTE.D4, NOTE.FS4, NOTE.A3], // D
-      [NOTE.B3, NOTE.D4, NOTE.FS4], // Bm
-      [NOTE.E4, NOTE.G4, NOTE.B3],  // Em
-      [NOTE.A3, NOTE.CS4, NOTE.E4], // A
-    ];
-
-    function playBell(freq, start, dur, gainPeak = 0.085) {
-      const osc = audioCtx.createOscillator();
-      const sub = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      osc.type = "triangle";
-      sub.type = "sine";
-      osc.frequency.setValueAtTime(freq, start);
-      sub.frequency.setValueAtTime(freq * 2, start);
-      const subG = audioCtx.createGain();
-      subG.gain.setValueAtTime(0.18, start);
-      g.gain.setValueAtTime(0.0001, start);
-      g.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, start + dur * 0.96);
-      osc.connect(g);
-      sub.connect(subG);
-      subG.connect(g);
-      g.connect(audioCtx.destination);
-      osc.start(start);
-      sub.start(start);
-      osc.stop(start + dur);
-      sub.stop(start + dur);
-    }
-
-    function playPad(freqs, start, dur) {
-      for (const f of freqs) {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(f, start);
-        g.gain.setValueAtTime(0.0001, start);
-        g.gain.linearRampToValueAtTime(0.022, start + 0.18);
-        g.gain.linearRampToValueAtTime(0.0001, start + dur - 0.08);
-        osc.connect(g);
-        g.connect(audioCtx.destination);
-        osc.start(start);
-        osc.stop(start + dur);
-      }
-    }
-
-    function scheduleLoop() {
-      if (!musicOn) return;
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const t0 = audioCtx.currentTime + 0.05;
-      let cursor = t0;
-      for (const [freq, beats] of MELODY) {
-        const dur = beats * BEAT;
-        if (freq > 0) playBell(freq, cursor, dur * 1.15);
-        cursor += dur;
-      }
-      const totalBeats = MELODY.reduce((s, [, b]) => s + b, 0);
-      const chordBeats = totalBeats / CHORDS.length;
-      CHORDS.forEach((ch, i) => {
-        playPad(ch, t0 + i * chordBeats * BEAT, chordBeats * BEAT);
-      });
-      synthTimer = setTimeout(scheduleLoop, totalBeats * BEAT * 1000 - 40);
-    }
-
-    function stopSynth() {
-      if (synthTimer) { clearTimeout(synthTimer); synthTimer = null; }
-      if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
-    }
 
     async function setMusic(on) {
       musicOn = on;
@@ -683,18 +1222,15 @@
       audioBtn.textContent = on ? "♪" : "✕";
       if (!on) {
         bgm.pause();
-        stopSynth();
         return;
       }
-      if (useMp3) {
-        try {
-          await bgm.play();
-          return;
-        } catch {
-          useMp3 = false; // No local last-christmas.mp3 — fall back to built-in synth
-        }
+      try {
+        await bgm.play();
+      } catch {
+        musicOn = false;
+        audioBtn.classList.add("muted");
+        audioBtn.textContent = "✕";
       }
-      scheduleLoop();
     }
 
     audioBtn.addEventListener("click", (e) => {
@@ -702,11 +1238,9 @@
       setMusic(!musicOn);
     });
 
-    // Try auto-starting on first user gesture if still off
-    const unlockOnce = () => {
+    window.addEventListener("pointerdown", () => {
       if (!musicOn) setMusic(true);
-    };
-    window.addEventListener("pointerdown", unlockOnce, { once: true });
+    }, { once: true });
   </script>
 </body>
 </html>
