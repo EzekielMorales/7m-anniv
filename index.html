@@ -76,12 +76,21 @@
       pointer-events: auto;
     }
 
+    .letter-frame {
+      position: relative;
+      width: min(560px, 90vw);
+      max-height: 84dvh;
+      display: flex;
+      justify-content: center;
+    }
+
     .letter-card {
       position: relative;
-      width: min(560px, 92vw);
+      width: 100%;
       max-height: 82dvh;
       overflow-y: auto;
-      background: rgba(5, 9, 18, 0.84);
+      scrollbar-width: none;
+      background: rgba(5, 9, 18, 0.86);
       border: 1px solid rgba(255, 220, 140, 0.32);
       border-radius: 10px;
       padding: clamp(22px, 4vw, 38px) clamp(20px, 4.5vw, 40px);
@@ -90,6 +99,87 @@
         0 0 48px rgba(255, 195, 100, 0.12),
         0 20px 60px rgba(0, 0, 0, 0.75);
       backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+
+    .letter-card::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Cute peeking ASCII friends clinging to the edges of the letter card */
+    .peeker {
+      position: absolute;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+      font-size: clamp(9px, 1.35vw, 11.5px);
+      line-height: 1.12;
+      white-space: pre;
+      pointer-events: none;
+      user-select: none;
+      z-index: 3;
+      text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+      transform-origin: center;
+    }
+
+    .peeker .r { color: #ff4d57; }
+    .peeker .g { color: #45d16c; }
+    .peeker .w { color: #f4f7fc; }
+    .peeker .y { color: #ffd966; }
+    .peeker .b { color: #c4844a; }
+    .peeker .s { color: #ffcca8; }
+    .peeker .o { color: #ff8c38; }
+    .peeker .k { color: #8c99ad; }
+    .peeker .glow { color: #ff3b47; text-shadow: 0 0 8px rgba(255, 59, 71, 0.95); }
+
+    .peek-tl {
+      top: -38px;
+      left: -46px;
+      transform: rotate(-10deg);
+      animation: bobTL 3.4s ease-in-out infinite;
+    }
+
+    .peek-tr {
+      top: 72px;
+      right: -76px;
+      transform: rotate(7deg);
+      animation: bobTR 3.8s ease-in-out infinite;
+    }
+
+    .peek-bl {
+      bottom: 64px;
+      left: -74px;
+      transform: rotate(-7deg);
+      animation: bobBL 4.1s ease-in-out infinite;
+    }
+
+    .peek-br {
+      bottom: 24px;
+      right: -72px;
+      transform: rotate(6deg);
+      animation: bobBR 3.6s ease-in-out infinite;
+    }
+
+    @keyframes bobTL {
+      0%, 100% { transform: rotate(-10deg) translateY(0); }
+      50% { transform: rotate(-6deg) translateY(-4px); }
+    }
+    @keyframes bobTR {
+      0%, 100% { transform: rotate(7deg) translateX(0); }
+      50% { transform: rotate(4deg) translateX(3px); }
+    }
+    @keyframes bobBL {
+      0%, 100% { transform: rotate(-7deg) translateX(0); }
+      50% { transform: rotate(-4deg) translateX(-3px); }
+    }
+    @keyframes bobBR {
+      0%, 100% { transform: rotate(6deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-4px); }
+    }
+
+    @media (max-width: 720px) {
+      .peek-tl { top: -32px; left: -10px; font-size: 8.5px; }
+      .peek-tr { top: -28px; right: -8px; font-size: 8.5px; }
+      .peek-bl { display: none; }
+      .peek-br { bottom: -10px; right: -4px; font-size: 8.5px; }
     }
 
     .letter-ascii-top,
@@ -307,15 +397,48 @@
 
   <!-- Scene 4: Anniversary Letter -->
   <div class="letter-wrap" id="letterWrap">
-    <article class="letter-card">
-      <div class="letter-ascii-top">· * ✦ * ───────── ❄ ───────── * ✦ * ·</div>
-      <h1 class="letter-title" id="letterTitle"></h1>
-      <div class="letter-body" id="letterBody"></div>
-      <div class="letter-actions" id="letterActions">
-        <button class="replay-btn" id="replayBtn" type="button">↻ Watch Again</button>
-      </div>
-      <div class="letter-ascii-bottom">· * ───────── ♥ ───────── * ·</div>
-    </article>
+    <div class="letter-frame">
+      <!-- Top-left: Peeking Santa -->
+      <div class="peeker peek-tl" aria-hidden="true">    <span class="w">*</span>
+   <span class="r">/_\</span>
+  <span class="r">/___\</span>
+ <span class="w">[#####]</span>
+ <span class="s">(. u .)</span>
+ <span class="w">(`~~~')</span>
+<span class="r">/(</span><span class="w">*****</span><span class="r">)</span></div>
+
+      <!-- Upper-right: Peeking Elf -->
+      <div class="peeker peek-tr" aria-hidden="true">   <span class="y">*</span>
+  <span class="g">/_\</span>
+ <span class="g">/___\</span>
+<span class="s">&lt;(</span><span class="s">•‿•</span><span class="s">)&gt;</span>
+ <span class="r">\</span><span class="g">===</span><span class="r">/</span>
+  <span class="g">|||</span></div>
+
+      <!-- Lower-left: Peeking Rudolph -->
+      <div class="peeker peek-bl" aria-hidden="true"><span class="b">\_/ \_/</span>
+ <span class="b">(`-.-')</span>
+ <span class="b">(</span>  <span class="glow">●</span>  <span class="b">)</span>
+  <span class="r">\{</span><span class="y">*</span><span class="r">}/</span>
+  <span class="b">/   \</span></div>
+
+      <!-- Lower-right: Peeking Snowman -->
+      <div class="peeker peek-br" aria-hidden="true"> <span class="k">_[</span><span class="r">===</span><span class="k">]_</span>
+  <span class="w">(•</span><span class="o">&gt;</span><span class="w">•)</span>
+  <span class="r">/~</span><span class="y">*</span><span class="r">~\</span>
+ <span class="w">((</span> <span class="k">o</span> <span class="w">))</span>
+  <span class="w">`---'</span></div>
+
+      <article class="letter-card">
+        <div class="letter-ascii-top">· * ✦ * ───────── ❄ ───────── * ✦ * ·</div>
+        <h1 class="letter-title" id="letterTitle"></h1>
+        <div class="letter-body" id="letterBody"></div>
+        <div class="letter-actions" id="letterActions">
+          <button class="replay-btn" id="replayBtn" type="button">↻ Watch Again</button>
+        </div>
+        <div class="letter-ascii-bottom">· * ───────── ♥ ───────── * ·</div>
+      </article>
+    </div>
   </div>
 
   <!-- Scene Dots -->
