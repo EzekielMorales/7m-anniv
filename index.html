@@ -338,7 +338,7 @@
       sceneDurations: [13.5, 9.0, 10.0], // วินาทีของฉาก 1 (ต้นไม้), 2 (สโนว์แมน), 3 (ซานต้าขี่กวาง)
       captions: [
         "I. The Christmas Tree",
-        "II. A Little Snowman",
+        "II. Snowman Family",
         "III. Santa Is On His Way",
         "",
       ],
@@ -641,136 +641,158 @@ Forever yours,
       return pts;
     }
 
-    // ── SCENE 2: 3D Cute Snowman ─────────────────────────────────────────
-    function buildSnowmanScene() {
-      const pts = [];
+    // ── SCENE 2: 3D Snowman Family (big, medium, small & tiny!) ──────────
+    function addSnowman(pts, cx, cz, sc, yaw, scarfCol, stripeCol, hatCol, ribbonCol, detail = 1) {
       const snow = [0.94, 0.96, 1.0];
       const coal = [0.16, 0.18, 0.22];
-      const red = [0.94, 0.16, 0.18];
-      const gold = [1.0, 0.82, 0.25];
       const orange = [1.0, 0.50, 0.10];
       const wood = [0.46, 0.28, 0.14];
+      const ca = Math.cos(yaw), sa = Math.sin(yaw);
+
+      const pushRot = (lx, ly, lz, nx, ny, nz, col, kind = SOLID) => {
+        const x = cx + (ca * lx + sa * lz) * sc;
+        const y = ly * sc;
+        const z = cz + (-sa * lx + ca * lz) * sc;
+        const rnx = ca * nx + sa * nz;
+        const rnz = -sa * nx + ca * nz;
+        pts.push({ x, y, z, nx: rnx, ny, nz: rnz, r: col[0], g: col[1], b: col[2], kind, t0: 0, ph: 0 });
+      };
+
+      const sphereR = (lx, ly, lz, rad, n, col) => {
+        const s = fib(n);
+        for (const p of s) {
+          pushRot(lx + p[0] * rad, ly + p[1] * rad, lz + p[2] * rad, p[0], p[1], p[2], col, SOLID);
+        }
+      };
+
+      const cylR = (lx, yStart, yEnd, lz, rStart, rEnd, nh, na, col) => {
+        for (let ih = 0; ih < nh; ih++) {
+          const f = nh === 1 ? 0 : ih / (nh - 1);
+          const y = yStart + (yEnd - yStart) * f;
+          const rad = rStart + (rEnd - rStart) * f;
+          for (let ia = 0; ia < na; ia++) {
+            const a = (TAU * ia) / na;
+            const nx = Math.cos(a), nz = Math.sin(a);
+            pushRot(lx + nx * rad, y, lz + nz * rad, nx, 0.1, nz, col, SOLID);
+          }
+        }
+      };
 
       // 3 stacked snowballs
-      addSphere(pts, 0, 0.52, 0, 0.54, 1600, snow, SOLID);
-      addSphere(pts, 0, 1.24, 0, 0.39, 1200, snow, SOLID);
-      addSphere(pts, 0, 1.78, 0, 0.27, 900, snow, SOLID);
+      sphereR(0, 0.52, 0, 0.54, Math.floor(1100 * detail), snow);
+      sphereR(0, 1.24, 0, 0.39, Math.floor(820 * detail), snow);
+      sphereR(0, 1.78, 0, 0.27, Math.floor(600 * detail), snow);
 
       // Coal buttons
-      addSphere(pts, 0, 1.40, -0.37, 0.042, 60, coal, SOLID);
-      addSphere(pts, 0, 1.24, -0.39, 0.042, 60, coal, SOLID);
-      addSphere(pts, 0, 1.08, -0.37, 0.042, 60, coal, SOLID);
+      sphereR(0, 1.40, -0.37, 0.042, Math.max(18, Math.floor(42 * detail)), coal);
+      sphereR(0, 1.24, -0.39, 0.042, Math.max(18, Math.floor(42 * detail)), coal);
+      sphereR(0, 1.08, -0.37, 0.042, Math.max(18, Math.floor(42 * detail)), coal);
 
-      // Eyes
-      addSphere(pts, -0.09, 1.85, -0.25, 0.032, 48, coal, SOLID);
-      addSphere(pts, 0.09, 1.85, -0.25, 0.032, 48, coal, SOLID);
-
-      // Rosy cheeks
-      addSphere(pts, -0.15, 1.77, -0.22, 0.036, 40, [1.0, 0.52, 0.58], SOLID);
-      addSphere(pts, 0.15, 1.77, -0.22, 0.036, 40, [1.0, 0.52, 0.58], SOLID);
+      // Eyes & rosy cheeks
+      sphereR(-0.09, 1.85, -0.25, 0.032, Math.max(16, Math.floor(32 * detail)), coal);
+      sphereR(0.09, 1.85, -0.25, 0.032, Math.max(16, Math.floor(32 * detail)), coal);
+      sphereR(-0.15, 1.77, -0.22, 0.036, Math.max(14, Math.floor(28 * detail)), [1.0, 0.52, 0.58]);
+      sphereR(0.15, 1.77, -0.22, 0.036, Math.max(14, Math.floor(28 * detail)), [1.0, 0.52, 0.58]);
 
       // Smile
       for (let i = -3; i <= 3; i++) {
         const a = i * 0.22;
-        addSphere(pts, Math.sin(a) * 0.16, 1.69 + (i * i) * 0.008, -0.23 * Math.cos(a), 0.019, 18, coal, SOLID);
+        sphereR(Math.sin(a) * 0.16, 1.69 + i * i * 0.008, -0.23 * Math.cos(a), 0.019, 10, coal);
       }
 
-      // Carrot nose (pointing -Z towards camera initially)
-      for (let i = 0; i < 22; i++) {
-        const f = i / 21;
+      // Carrot nose
+      const nLen = Math.max(10, Math.floor(18 * detail));
+      for (let i = 0; i < nLen; i++) {
+        const f = i / (nLen - 1);
         const r = 0.05 * (1 - f * 0.85);
         const z = -0.25 - f * 0.28;
-        for (let ia = 0; ia < 14; ia++) {
-          const a = (TAU * ia) / 14;
-          pts.push({
-            x: Math.cos(a) * r, y: 1.78 + Math.sin(a) * r, z,
-            nx: Math.cos(a), ny: Math.sin(a), nz: -0.4,
-            r: orange[0], g: orange[1], b: orange[2],
-            kind: SOLID, t0: 0, ph: 0,
-          });
+        for (let ia = 0; ia < 10; ia++) {
+          const a = (TAU * ia) / 10;
+          pushRot(Math.cos(a) * r, 1.78 + Math.sin(a) * r, z, Math.cos(a), Math.sin(a), -0.4, orange);
         }
       }
 
-      // Red scarf collar + dangling tail
-      for (let ia = 0; ia < 60; ia++) {
-        const a = (TAU * ia) / 60;
-        for (let ih = 0; ih < 7; ih++) {
-          const y = 1.50 + ih * 0.022;
+      // Scarf collar + striped dangling tail
+      const cSteps = Math.max(28, Math.floor(48 * detail));
+      for (let ia = 0; ia < cSteps; ia++) {
+        const a = (TAU * ia) / cSteps;
+        for (let ih = 0; ih < 6; ih++) {
+          const y = 1.50 + ih * 0.024;
           const r = 0.275 + 0.025 * Math.sin(a * 4);
-          pts.push({
-            x: Math.cos(a) * r, y, z: Math.sin(a) * r,
-            nx: Math.cos(a), ny: 0.15, nz: Math.sin(a),
-            r: red[0], g: red[1], b: red[2],
-            kind: SOLID, t0: 0, ph: 0,
-          });
+          pushRot(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(a), 0.15, Math.sin(a), scarfCol);
         }
       }
-      // Scarf tail with stripes
-      for (let i = 0; i < 26; i++) {
-        const f = i / 25;
-        const stripe = Math.floor(i / 4) % 3 === 0 ? gold : red;
-        for (let w = -3; w <= 3; w++) {
-          pts.push({
-            x: 0.16 + w * 0.018 + Math.sin(f * 3) * 0.04,
-            y: 1.52 - f * 0.56,
-            z: -0.28 - f * 0.12 - Math.sin(f * 2) * 0.04,
-            nx: 0.2, ny: 0.1, nz: -1,
-            r: stripe[0], g: stripe[1], b: stripe[2],
-            kind: SOLID, t0: 0, ph: 0,
-          });
+      for (let i = 0; i < 20; i++) {
+        const f = i / 19;
+        const col = Math.floor(i / 4) % 3 === 0 ? stripeCol : scarfCol;
+        for (let w = -2; w <= 2; w++) {
+          pushRot(0.16 + w * 0.024 + Math.sin(f * 3) * 0.04, 1.52 - f * 0.54, -0.28 - f * 0.11, 0.2, 0.1, -1, col);
         }
       }
 
-      // Top hat (brim + crown + red ribbon)
-      for (let ir = 0; ir < 12; ir++) {
-        const r = 0.18 + ir * 0.024;
-        for (let ia = 0; ia < 42; ia++) {
-          const a = (TAU * ia) / 42;
-          pts.push({
-            x: Math.cos(a) * r, y: 2.02, z: Math.sin(a) * r,
-            nx: 0, ny: 1, nz: 0,
-            r: coal[0], g: coal[1], b: coal[2],
-            kind: SOLID, t0: 0, ph: 0,
-          });
+      // Top hat (brim + crown + ribbon)
+      const hBrim = Math.max(22, Math.floor(34 * detail));
+      for (let ir = 0; ir < 9; ir++) {
+        const r = 0.18 + ir * 0.032;
+        for (let ia = 0; ia < hBrim; ia++) {
+          const a = (TAU * ia) / hBrim;
+          pushRot(Math.cos(a) * r, 2.02, Math.sin(a) * r, 0, 1, 0, hatCol);
         }
       }
-      addCylinder(pts, 0, 2.02, 2.11, 0, 0.24, 0.24, 5, 36, red, SOLID);
-      addCylinder(pts, 0, 2.11, 2.46, 0, 0.24, 0.26, 14, 36, coal, SOLID);
-      // Hat top cap
-      for (let ir = 0; ir < 10; ir++) {
-        const r = 0.02 + ir * 0.026;
-        for (let ia = 0; ia < 30; ia++) {
-          const a = (TAU * ia) / 30;
-          pts.push({
-            x: Math.cos(a) * r, y: 2.46, z: Math.sin(a) * r,
-            nx: 0, ny: 1, nz: 0,
-            r: coal[0], g: coal[1], b: coal[2],
-            kind: SOLID, t0: 0, ph: 0,
-          });
+      cylR(0, 2.02, 2.11, 0, 0.24, 0.24, 4, Math.max(20, Math.floor(30 * detail)), ribbonCol);
+      cylR(0, 2.11, 2.46, 0, 0.24, 0.26, 10, Math.max(20, Math.floor(30 * detail)), hatCol);
+      for (let ir = 0; ir < 7; ir++) {
+        const r = 0.03 + ir * 0.038;
+        for (let ia = 0; ia < 20; ia++) {
+          const a = (TAU * ia) / 20;
+          pushRot(Math.cos(a) * r, 2.46, Math.sin(a) * r, 0, 1, 0, hatCol);
         }
       }
 
-      // Stick arms (left & right + twigs)
+      // Stick arms
       for (const dir of [-1, 1]) {
-        for (let i = 0; i < 34; i++) {
-          const f = i / 33;
-          const x = dir * (0.36 + f * 0.62);
+        const aSteps = Math.max(16, Math.floor(26 * detail));
+        for (let i = 0; i < aSteps; i++) {
+          const f = i / (aSteps - 1);
+          const x = dir * (0.36 + f * 0.60);
           const y = 1.32 + f * 0.34;
-          pts.push({ x, y, z: 0, nx: 0, ny: 0.5, nz: -0.8, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
-          pts.push({ x, y: y + 0.022, z: 0.01, nx: 0, ny: 1, nz: 0, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
-          if (i > 22) {
-            const ft = (i - 22) / 11;
-            pts.push({ x: dir * (0.80 + ft * 0.18), y: 1.54 + ft * 0.18, z: 0, nx: 0, ny: 0.5, nz: -0.8, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
-            pts.push({ x: dir * (0.82 + ft * 0.16), y: 1.52 - ft * 0.12, z: 0, nx: 0, ny: 0.5, nz: -0.8, r: wood[0], g: wood[1], b: wood[2], kind: SOLID, t0: 0, ph: 0 });
+          pushRot(x, y, 0, 0, 0.5, -0.8, wood);
+          pushRot(x, y + 0.025, 0.01, 0, 1, 0, wood);
+          if (i > aSteps * 0.65) {
+            const ft = (f - 0.65) / 0.35;
+            pushRot(dir * (0.78 + ft * 0.18), 1.54 + ft * 0.18, 0, 0, 0.5, -0.8, wood);
+            pushRot(dir * (0.80 + ft * 0.16), 1.52 - ft * 0.12, 0, 0, 0.5, -0.8, wood);
           }
         }
       }
+    }
 
-      // Tiny sparkling snow mounds & warm mini gifts beside snowman
-      addBox(pts, -0.78, 0.12, 0.25, 0.26, 0.24, 0.26, 0.3, red, 8, GIFT);
-      addBox(pts, 0.82, 0.10, -0.15, 0.24, 0.20, 0.24, -0.35, [0.16, 0.44, 0.94], 8, GIFT);
+    function buildSnowmanScene() {
+      const pts = [];
+      const red = [0.94, 0.16, 0.18];
+      const gold = [1.0, 0.82, 0.25];
+      const blue = [0.20, 0.54, 0.96];
+      const green = [0.18, 0.72, 0.34];
+      const coal = [0.16, 0.18, 0.22];
+      const pink = [0.96, 0.42, 0.58];
+      const white = [0.94, 0.96, 1.0];
 
-      addGround(pts, 2.35, 66);
+      // Big hero snowman (center)
+      addSnowman(pts, 0.0, 0.15, 0.95, 0.0, red, gold, coal, red, 1.0);
+      // Medium snowman (left)
+      addSnowman(pts, -1.08, 0.02, 0.68, 0.28, blue, white, coal, blue, 0.75);
+      // Small cute snowman (right)
+      addSnowman(pts, 0.96, -0.10, 0.54, -0.32, green, gold, coal, green, 0.65);
+      // Tiny baby snowman (front-left)
+      addSnowman(pts, -0.52, -0.62, 0.36, 0.18, pink, white, red, white, 0.50);
+      // Little buddy snowman (front-right)
+      addSnowman(pts, 0.54, -0.68, 0.42, -0.22, gold, red, coal, gold, 0.55);
+
+      // Mini gifts around the snowmen
+      addBox(pts, -0.22, 0.09, -0.55, 0.20, 0.18, 0.20, 0.35, red, 7, GIFT);
+      addBox(pts, 1.25, 0.10, 0.32, 0.22, 0.20, 0.22, -0.3, blue, 7, GIFT);
+
+      addGround(pts, 2.55, 68);
       return pts;
     }
 
@@ -1104,10 +1126,10 @@ Forever yours,
           camZ = 4.10;
           camY = 1.24;
         } else if (sIdx === 1) {
-          // Snowman gently rotates side-to-side facing camera
-          yaw = Math.sin(t * 0.72) * 0.65;
-          camZ = 3.95;
-          camY = 1.20;
+          // Snowman family gently rotates side-to-side facing camera
+          yaw = Math.sin(t * 0.65) * 0.52;
+          camZ = 4.75;
+          camY = 1.05;
         } else if (sIdx === 2) {
           // Santa & Reindeer soar across the sky
           yaw = Math.sin(t * 0.45) * 0.22;
