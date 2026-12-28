@@ -106,82 +106,6 @@
       display: none;
     }
 
-    /* Cute peeking ASCII friends clinging to the edges of the letter card */
-    .peeker {
-      position: absolute;
-      font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-      font-size: clamp(9px, 1.35vw, 11.5px);
-      line-height: 1.12;
-      white-space: pre;
-      pointer-events: none;
-      user-select: none;
-      z-index: 3;
-      text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
-      transform-origin: center;
-    }
-
-    .peeker .r { color: #ff4d57; }
-    .peeker .g { color: #45d16c; }
-    .peeker .w { color: #f4f7fc; }
-    .peeker .y { color: #ffd966; }
-    .peeker .b { color: #c4844a; }
-    .peeker .s { color: #ffcca8; }
-    .peeker .o { color: #ff8c38; }
-    .peeker .k { color: #8c99ad; }
-    .peeker .glow { color: #ff3b47; text-shadow: 0 0 8px rgba(255, 59, 71, 0.95); }
-
-    .peek-tl {
-      top: -38px;
-      left: -46px;
-      transform: rotate(-10deg);
-      animation: bobTL 3.4s ease-in-out infinite;
-    }
-
-    .peek-tr {
-      top: 72px;
-      right: -76px;
-      transform: rotate(7deg);
-      animation: bobTR 3.8s ease-in-out infinite;
-    }
-
-    .peek-bl {
-      bottom: 64px;
-      left: -74px;
-      transform: rotate(-7deg);
-      animation: bobBL 4.1s ease-in-out infinite;
-    }
-
-    .peek-br {
-      bottom: 24px;
-      right: -72px;
-      transform: rotate(6deg);
-      animation: bobBR 3.6s ease-in-out infinite;
-    }
-
-    @keyframes bobTL {
-      0%, 100% { transform: rotate(-10deg) translateY(0); }
-      50% { transform: rotate(-6deg) translateY(-4px); }
-    }
-    @keyframes bobTR {
-      0%, 100% { transform: rotate(7deg) translateX(0); }
-      50% { transform: rotate(4deg) translateX(3px); }
-    }
-    @keyframes bobBL {
-      0%, 100% { transform: rotate(-7deg) translateX(0); }
-      50% { transform: rotate(-4deg) translateX(-3px); }
-    }
-    @keyframes bobBR {
-      0%, 100% { transform: rotate(6deg) translateY(0); }
-      50% { transform: rotate(3deg) translateY(-4px); }
-    }
-
-    @media (max-width: 720px) {
-      .peek-tl { top: -32px; left: -10px; font-size: 8.5px; }
-      .peek-tr { top: -28px; right: -8px; font-size: 8.5px; }
-      .peek-bl { display: none; }
-      .peek-br { bottom: -10px; right: -4px; font-size: 8.5px; }
-    }
-
     .letter-ascii-top,
     .letter-ascii-bottom {
       text-align: center;
@@ -395,40 +319,9 @@
     <button class="start-btn" id="startBtn" type="button">▶ Open With Music</button>
   </div>
 
-  <!-- Scene 4: Anniversary Letter -->
+  <!-- Scene 4: Anniversary Letter (3D ASCII friends render right on the canvas around it!) -->
   <div class="letter-wrap" id="letterWrap">
     <div class="letter-frame">
-      <!-- Top-left: Peeking Santa -->
-      <div class="peeker peek-tl" aria-hidden="true">    <span class="w">*</span>
-   <span class="r">/_\</span>
-  <span class="r">/___\</span>
- <span class="w">[#####]</span>
- <span class="s">(. u .)</span>
- <span class="w">(`~~~')</span>
-<span class="r">/(</span><span class="w">*****</span><span class="r">)</span></div>
-
-      <!-- Upper-right: Peeking Elf -->
-      <div class="peeker peek-tr" aria-hidden="true">   <span class="y">*</span>
-  <span class="g">/_\</span>
- <span class="g">/___\</span>
-<span class="s">&lt;(</span><span class="s">•‿•</span><span class="s">)&gt;</span>
- <span class="r">\</span><span class="g">===</span><span class="r">/</span>
-  <span class="g">|||</span></div>
-
-      <!-- Lower-left: Peeking Rudolph -->
-      <div class="peeker peek-bl" aria-hidden="true"><span class="b">\_/ \_/</span>
- <span class="b">(`-.-')</span>
- <span class="b">(</span>  <span class="glow">●</span>  <span class="b">)</span>
-  <span class="r">\{</span><span class="y">*</span><span class="r">}/</span>
-  <span class="b">/   \</span></div>
-
-      <!-- Lower-right: Peeking Snowman -->
-      <div class="peeker peek-br" aria-hidden="true"> <span class="k">_[</span><span class="r">===</span><span class="k">]_</span>
-  <span class="w">(•</span><span class="o">&gt;</span><span class="w">•)</span>
-  <span class="r">/~</span><span class="y">*</span><span class="r">~\</span>
- <span class="w">((</span> <span class="k">o</span> <span class="w">))</span>
-  <span class="w">`---'</span></div>
-
       <article class="letter-card">
         <div class="letter-ascii-top">· * ✦ * ───────── ❄ ───────── * ✦ * ·</div>
         <h1 class="letter-title" id="letterTitle"></h1>
@@ -1159,12 +1052,138 @@ Tew ♥`,
       return out;
     }
 
+    // ── SCENE 4: Dense 3D ASCII Santa, Elf, Snowman & Rudolph framing the letter ─
+    function addMiniSanta(pts, cx, cy, cz, sc) {
+      const red = [0.96, 0.16, 0.18];
+      const white = [0.96, 0.97, 1.0];
+      const gold = [1.0, 0.84, 0.24];
+      const skin = [1.0, 0.78, 0.64];
+      const coal = [0.16, 0.18, 0.22];
+      const cheek = [1.0, 0.50, 0.56];
+
+      const push = (lx, ly, lz, nx, ny, nz, col, kind = SOLID) =>
+        pts.push({ x: cx + lx * sc, y: cy + ly * sc, z: cz + lz * sc, nx, ny, nz, r: col[0], g: col[1], b: col[2], kind, t0: 0, ph: 0 });
+      const sph = (lx, ly, lz, r, n, col) => {
+        for (const p of fib(n)) push(lx + p[0] * r, ly + p[1] * r, lz + p[2] * r, p[0], p[1], p[2], col);
+      };
+      const cyl = (lx, y0, y1, lz, r0, r1, nh, na, col, tiltX = 0) => {
+        for (let ih = 0; ih < nh; ih++) {
+          const f = nh === 1 ? 0 : ih / (nh - 1);
+          const y = y0 + (y1 - y0) * f;
+          const r = r0 + (r1 - r0) * f;
+          const ox = tiltX * (y - y0);
+          for (let ia = 0; ia < na; ia++) {
+            const a = (TAU * ia) / na;
+            push(lx + ox + Math.cos(a) * r, y, lz + Math.sin(a) * r, Math.cos(a), 0.1, Math.sin(a), col);
+          }
+        }
+      };
+
+      // Body + coat trim + belt
+      sph(0, 0.48, 0, 0.42, 650, red);
+      cyl(0, 0.40, 0.49, 0, 0.43, 0.43, 4, 34, coal);
+      sph(0, 0.44, -0.43, 0.08, 36, gold);
+      cyl(0, 0.08, 0.16, 0, 0.38, 0.42, 3, 30, white);
+      // White vertical trim
+      for (let i = 0; i < 10; i++) sph(0, 0.16 + i * 0.06, -0.40, 0.055, 18, white);
+      // Head + beard + rosy cheeks + eyes
+      sph(0, 1.05, 0, 0.27, 460, skin);
+      sph(0, 0.88, -0.18, 0.24, 360, white);
+      sph(-0.10, 1.09, -0.25, 0.032, 24, coal);
+      sph(0.10, 1.09, -0.25, 0.032, 24, coal);
+      sph(-0.17, 1.00, -0.22, 0.042, 24, cheek);
+      sph(0.17, 1.00, -0.22, 0.042, 24, cheek);
+      sph(0, 1.02, -0.27, 0.036, 22, [1.0, 0.52, 0.46]);
+      // Hat + fluffy white brim + pom-pom
+      cyl(0, 1.24, 1.34, 0, 0.30, 0.30, 4, 30, white);
+      cyl(0, 1.34, 1.80, 0, 0.26, 0.04, 14, 24, red, -0.35);
+      sph(-0.18, 1.82, 0, 0.085, 70, white);
+      // Waving mittens
+      sph(-0.46, 0.62, -0.14, 0.11, 80, red);
+      sph(0.46, 0.78, -0.16, 0.11, 80, red);
+    }
+
+    function addMiniElf(pts, cx, cy, cz, sc) {
+      const green = [0.18, 0.76, 0.36];
+      const red = [0.96, 0.18, 0.20];
+      const gold = [1.0, 0.84, 0.26];
+      const skin = [1.0, 0.80, 0.66];
+      const coal = [0.16, 0.18, 0.22];
+      const cheek = [1.0, 0.50, 0.56];
+
+      const push = (lx, ly, lz, nx, ny, nz, col, kind = SOLID) =>
+        pts.push({ x: cx + lx * sc, y: cy + ly * sc, z: cz + lz * sc, nx, ny, nz, r: col[0], g: col[1], b: col[2], kind, t0: 0, ph: 0 });
+      const sph = (lx, ly, lz, r, n, col) => {
+        for (const p of fib(n)) push(lx + p[0] * r, ly + p[1] * r, lz + p[2] * r, p[0], p[1], p[2], col);
+      };
+      const cyl = (lx, y0, y1, lz, r0, r1, nh, na, col, tiltX = 0) => {
+        for (let ih = 0; ih < nh; ih++) {
+          const f = nh === 1 ? 0 : ih / (nh - 1);
+          const y = y0 + (y1 - y0) * f;
+          const r = r0 + (r1 - r0) * f;
+          const ox = tiltX * (y - y0);
+          for (let ia = 0; ia < na; ia++) {
+            const a = (TAU * ia) / na;
+            push(lx + ox + Math.cos(a) * r, y, lz + Math.sin(a) * r, Math.cos(a), 0.1, Math.sin(a), col);
+          }
+        }
+      };
+
+      // Tunic + belt + red collar
+      cyl(0, 0.08, 0.72, 0, 0.36, 0.26, 14, 28, green);
+      cyl(0, 0.30, 0.37, 0, 0.33, 0.33, 3, 28, coal);
+      sph(0, 0.34, -0.33, 0.07, 30, gold);
+      cyl(0, 0.70, 0.78, 0, 0.29, 0.28, 3, 26, red);
+      // Head + pointy ears + eyes + smile + rosy cheeks
+      sph(0, 1.02, 0, 0.27, 460, skin);
+      sph(-0.30, 1.04, -0.02, 0.085, 48, skin);
+      sph(0.30, 1.04, -0.02, 0.085, 48, skin);
+      sph(-0.10, 1.07, -0.25, 0.032, 24, coal);
+      sph(0.10, 1.07, -0.25, 0.032, 24, coal);
+      sph(-0.17, 0.98, -0.22, 0.042, 24, cheek);
+      sph(0.17, 0.98, -0.22, 0.042, 24, cheek);
+      for (let i = -2; i <= 2; i++) sph(i * 0.045, 0.93 + i * i * 0.008, -0.25, 0.018, 10, coal);
+      // Pointed green hat + red band + golden bell
+      cyl(0, 1.22, 1.32, 0, 0.29, 0.29, 4, 28, red);
+      cyl(0, 1.32, 1.88, 0, 0.25, 0.03, 16, 24, green, 0.38);
+      sph(0.22, 1.90, 0, 0.08, 65, gold);
+      // Little waving hands
+      sph(-0.38, 0.66, -0.14, 0.09, 60, skin);
+      sph(0.38, 0.56, -0.14, 0.09, 60, skin);
+    }
+
+    function buildLetterFriendsScene() {
+      const pts = [];
+      const red = [0.94, 0.16, 0.18];
+      const gold = [1.0, 0.82, 0.25];
+      const coal = [0.16, 0.18, 0.22];
+
+      // Top-left: Cute 3D Santa waving beside the letter
+      addMiniSanta(pts, -2.18, 0.62, 0.0, 0.82);
+      // Upper-right: Cute 3D Elf peeking beside the letter
+      addMiniElf(pts, 2.22, 0.52, 0.0, 0.82);
+      // Bottom-left: Cute 3D Snowman (shifted down)
+      const smStart = pts.length;
+      addSnowman(pts, -2.28, 0.0, 0.54, 0.26, red, gold, coal, red, 0.78);
+      for (let i = smStart; i < pts.length; i++) pts[i].y -= 0.78;
+      // Bottom-right: Cute 3D Rudolph Reindeer facing left towards the letter
+      const rdStart = pts.length;
+      addReindeer(pts, 2.22, -0.25, 0.0, true, 0.4);
+      for (let i = rdStart; i < pts.length; i++) {
+        // Mirror X so Rudolph looks lovingly inward toward the letter card
+        pts[i].x = 2.22 - (pts[i].x - 2.22);
+        pts[i].nx = -pts[i].nx;
+      }
+
+      return pts;
+    }
+
     // ── Prebuild All Scenes ──────────────────────────────────────────────
     const SCENES = [
       buildTreeScene(),
       buildSnowmanScene(),
       buildSantaScene(),
-      [], // Scene 4 uses stars + romantic letter card
+      buildLetterFriendsScene(),
     ];
     const stars = buildStars(190);
 
@@ -1339,10 +1358,16 @@ Tew ♥`,
           camY = 1.25;
           bobY = Math.sin(t * 2.4) * 0.12;
           offX = -1.6 + Math.min(3.2, (t / CONFIG.sceneDurations[2]) * 3.2) * 0.45 - 0.10;
+        } else if (sIdx === 3) {
+          // 3D ASCII Santa, Elf, Snowman & Rudolph framing the letter card
+          yaw = Math.sin(gt * 0.45) * 0.06;
+          camZ = 4.65;
+          camY = 0.85;
+          bobY = Math.sin(gt * 1.8) * 0.05;
         }
 
         const cy = Math.cos(yaw), sy = Math.sin(yaw);
-        const scalePx = Math.min(viewW, viewH) * (sIdx === 2 ? 0.90 : 1.15);
+        const scalePx = Math.min(viewW, viewH) * (sIdx === 2 ? 0.90 : (sIdx === 3 ? 0.98 : 1.15));
         const scaleX = scalePx / cellW;
         const scaleY = scalePx / cellH;
         const midX = COLS * 0.5;
