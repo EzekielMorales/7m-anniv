@@ -335,7 +335,7 @@
     // ── Editable Config (แก้ข้อความจดหมาย / ชื่อ / ระยะเวลาแต่ละฉากตรงนี้ได้เลยครับ) ──
     const CONFIG = {
       fps: 30,
-      sceneDurations: [13.5, 9.0, 10.0], // วินาทีของฉาก 1 (ต้นไม้), 2 (สโนว์แมน), 3 (ซานต้าขี่กวาง)
+      sceneDurations: [13.5, 11.5, 10.0], // วินาทีของฉาก 1 (ต้นไม้), 2 (สโนว์แมน), 3 (ซานต้าขี่กวาง)
       captions: [
         "I. The Christmas Tree",
         "II. Snowman Family",
@@ -655,7 +655,10 @@ Forever yours,
         const z = cz + (-sa * lx + ca * lz) * sc;
         const rnx = ca * nx + sa * nz;
         const rnz = -sa * nx + ca * nz;
-        pts.push({ x, y, z, nx: rnx, ny, nz: rnz, r: col[0], g: col[1], b: col[2], kind, t0: 0, ph: 0 });
+        // Progressive bottom-up reveal timing (staggered slightly per snowman)
+        const baseDelay = (1.0 - sc) * 1.4;
+        const t0 = 0.35 + baseDelay + Math.max(0, ly / 2.46) * 4.2;
+        pts.push({ x, y, z, nx: rnx, ny, nz: rnz, r: col[0], g: col[1], b: col[2], kind, t0, ph: 0 });
       };
 
       const sphereR = (lx, ly, lz, rad, n, col) => {
@@ -788,9 +791,13 @@ Forever yours,
       // Little buddy snowman (front-right)
       addSnowman(pts, 0.54, -0.68, 0.42, -0.22, gold, red, coal, gold, 0.55);
 
-      // Mini gifts around the snowmen
+      // Mini gifts around the snowmen (appear once snowmen start finishing)
+      const giftStart = pts.length;
       addBox(pts, -0.22, 0.09, -0.55, 0.20, 0.18, 0.20, 0.35, red, 7, GIFT);
       addBox(pts, 1.25, 0.10, 0.32, 0.22, 0.20, 0.22, -0.3, blue, 7, GIFT);
+      for (let i = giftStart; i < pts.length; i++) {
+        pts[i].t0 = 4.6 + Math.max(0, pts[i].y) * 2.2;
+      }
 
       addGround(pts, 2.55, 68);
       return pts;
@@ -1222,12 +1229,14 @@ Forever yours,
         for (let idx = 0; idx < scene.length; idx++) {
           const pt = scene[idx];
           const isGround = pt.kind === GROUND;
-          if (sIdx === 0 && !isGround && pt.t0 > t) continue;
+          if ((sIdx === 0 || sIdx === 1) && !isGround && pt.t0 > t) continue;
 
           const age = t - pt.t0;
-          const isWave = sIdx === 0 && !isGround && t < 8.8 &&
-            (pt.kind === NEEDLE || pt.kind === SNOWCAP) &&
-            (age < 0.24 || (pt.y > revealTop - 0.16 && pt.y <= revealTop + 0.06));
+          const isWave = !isGround && (
+            (sIdx === 0 && t < 8.8 && (pt.kind === NEEDLE || pt.kind === SNOWCAP) &&
+              (age < 0.24 || (pt.y > revealTop - 0.16 && pt.y <= revealTop + 0.06))) ||
+            (sIdx === 1 && t < 7.2 && age < 0.22)
+          );
 
           const px = pt.x + offX;
           const py = pt.y + bobY - camY;
