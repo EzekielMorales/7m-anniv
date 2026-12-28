@@ -224,6 +224,27 @@
     }
 
     .audio-btn.muted { opacity: 0.45; }
+
+    .sound-hint {
+      position: fixed;
+      right: 58px;
+      bottom: 19px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 227, 153, 0.9);
+      background: rgba(6, 12, 24, 0.72);
+      border: 1px solid rgba(255, 227, 153, 0.32);
+      padding: 5px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 12;
+      white-space: nowrap;
+    }
+
+    .sound-hint.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -253,8 +274,9 @@
   </nav>
 
   <!-- Music Toggle -->
+  <div class="sound-hint" id="soundHint">♪ Tap anywhere for music</div>
   <button class="audio-btn muted" id="audioBtn" type="button" title="Toggle Last Christmas">♪</button>
-  <audio id="bgm" src="last-christmas.mp3" loop preload="none"></audio>
+  <audio id="bgm" src="last-christmas.mp3" loop autoplay preload="auto"></audio>
 
   <script>
     // ── Editable Config (แก้ข้อความจดหมาย / ชื่อ / ระยะเวลาแต่ละฉากตรงนี้ได้เลยครับ) ──
@@ -1211,36 +1233,55 @@ Forever yours,
     render(0, 0.5, 0.5);
     requestAnimationFrame(tick);
 
-    // ── Last Christmas Audio (MP3 first, synth fallback) ─────────────────
+    // ── Last Christmas Audio (autoplay on load + instant unlock on interaction) ──
     const audioBtn = document.getElementById("audioBtn");
+    const soundHint = document.getElementById("soundHint");
     const bgm = document.getElementById("bgm");
     let musicOn = false;
 
-    async function setMusic(on) {
+    function updateAudioUI(on, blocked = false) {
       musicOn = on;
       audioBtn.classList.toggle("muted", !on);
       audioBtn.textContent = on ? "♪" : "✕";
-      if (!on) {
-        bgm.pause();
-        return;
-      }
+      soundHint.classList.toggle("show", !on && blocked);
+    }
+
+    async function tryPlay(fromUser = false) {
       try {
         await bgm.play();
+        updateAudioUI(true, false);
+        return true;
       } catch {
-        musicOn = false;
-        audioBtn.classList.add("muted");
-        audioBtn.textContent = "✕";
+        updateAudioUI(false, !fromUser);
+        return false;
       }
     }
 
     audioBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      setMusic(!musicOn);
+      if (musicOn) {
+        bgm.pause();
+        updateAudioUI(false, false);
+      } else {
+        tryPlay(true);
+      }
     });
 
-    window.addEventListener("pointerdown", () => {
-      if (!musicOn) setMusic(true);
-    }, { once: true });
+    // Attempt autoplay immediately when page opens
+    tryPlay(false);
+
+    // If browser blocked autoplay, unlock automatically on the very first interaction
+    function unlockOnGesture() {
+      if (!musicOn) tryPlay(true);
+      if (musicOn) {
+        ["pointerdown", "touchstart", "keydown", "click"].forEach((ev) =>
+          window.removeEventListener(ev, unlockOnGesture)
+        );
+      }
+    }
+    ["pointerdown", "touchstart", "keydown", "click"].forEach((ev) =>
+      window.addEventListener(ev, unlockOnGesture, { passive: true })
+    );
   </script>
 </body>
 </html>
